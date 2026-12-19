@@ -53,14 +53,16 @@
       runner,
       name: runner.getAttribute("aria-label"),
       rank,
-      duration: 4.8 + rank * 0.85
+      duration: 4.8 + rank * 0.85,
+      finished: false,
+      fallback: null
     };
   });
 
   const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
   results.forEach((item, index) => {
     item.rank = index;
-    item.duration = 4.8 + index * 0.85 + random() * 0.25;
+    item.duration = 4.8 + index * 0.85;
     item.lane.style.setProperty("--run-duration", item.duration.toFixed(3) + "s");
   });
 
