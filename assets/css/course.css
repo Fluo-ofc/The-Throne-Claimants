@@ -24,11 +24,11 @@ body{margin:0;padding:16px;background:#10152d;color:#fff4dc;font-family:Georgia,
 .runner-card strong{font-size:20px;font-weight:normal}
 .runner-card small{min-height:15px;margin-top:2px;color:#ffe49d;font-size:12px}
 .track{position:relative;flex:1;height:91px;overflow:hidden;background:linear-gradient(180deg,#ffffff12,#ffffff08)}
-.runner{position:absolute;z-index:2;left:0;bottom:6px;font-family:Arial,sans-serif;font-size:clamp(36px,5vw,51px);line-height:1;white-space:nowrap;transform:translateX(0) scaleX(1);transform-origin:center bottom}
+.runner{position:absolute;z-index:2;left:0;bottom:6px;font-family:Arial,sans-serif;font-size:clamp(36px,5vw,51px);line-height:1;white-space:nowrap;transform:translateX(0) scaleX(-1);transform-origin:center bottom}
 .runner-accessory{position:absolute;top:1px;right:-5px;font-size:19px}
 .snow-trail{position:absolute;bottom:2px;left:0;width:100%;height:9px;border-radius:50%;background:#fff;opacity:.75;filter:blur(3px)}
 .ttc-race.is-running .runner{animation:reindeer-run var(--run-duration,6s) linear forwards}
-@keyframes reindeer-run{0%{transform:translateX(0) translateY(0) scaleX(1)}50%{transform:translateX(0) translateY(-5px) scaleX(1)}100%{transform:translateX(var(--run-distance)) translateY(0) scaleX(1)}}
+@keyframes reindeer-run{0%{transform:translateX(0) translateY(0) scaleX(-1)}50%{transform:translateX(0) translateY(-5px) scaleX(-1)}100%{transform:translateX(var(--run-distance)) translateY(0) scaleX(-1)}}
 .finish-line{position:absolute;top:8px;right:19px;bottom:8px;z-index:4;display:flex;width:53px;flex-direction:column;align-items:center;justify-content:center;border-left:5px solid #f5d17c;background:linear-gradient(90deg,#ffffff25,#00000020);box-shadow:0 0 17px #ffdc8a}
 .finish-line span{font-size:36px}
 .finish-line small{font-family:Arial,sans-serif;font-size:8px;font-weight:bold;color:#fff4d2}
