@@ -8,6 +8,7 @@
   const winnerPanel = document.getElementById("winner-panel");
   const winnerName = document.getElementById("winner-name");
   const replayButton = document.getElementById("replay-button");
+  const soundButton = document.getElementById("sound-button");
   const errorPanel = document.getElementById("race-error");
 
   function showError(message) {
@@ -77,6 +78,138 @@
   let resizeTimer = null;
   let finishCount = 0;
 
+  // Ambiance et applaudissements générés localement, sans fichier audio externe.
+  let audioContext = null;
+  let soundEnabled = false;
+  let crowdGain = null;
+  let crowdNoise = null;
+  let crowdLfo = null;
+  let applauseTimer = null;
+
+  function getAudioContext() {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    if (!audioContext) audioContext = new AudioCtor();
+    if (audioContext.state === "suspended") audioContext.resume();
+    return audioContext;
+  }
+
+  function startCrowd() {
+    const ctx = getAudioContext();
+    if (!ctx || crowdNoise) return;
+    const length = ctx.sampleRate * 2;
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 620;
+    filter.Q.value = 0.65;
+    crowdGain = ctx.createGain();
+    crowdGain.gain.value = 0.0001;
+    source.connect(filter);
+    filter.connect(crowdGain);
+    crowdGain.connect(ctx.destination);
+
+    crowdLfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    crowdLfo.frequency.value = 0.22;
+    lfoGain.gain.value = 0.0007;
+    crowdLfo.connect(lfoGain);
+    lfoGain.connect(crowdGain.gain);
+    source.start();
+    crowdLfo.start();
+    crowdGain.gain.setTargetAtTime(0.018, ctx.currentTime, 0.8);
+    crowdNoise = source;
+  }
+
+  function stopCrowd() {
+    if (!audioContext || !crowdNoise) return;
+    crowdGain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.18);
+    const source = crowdNoise;
+    const lfo = crowdLfo;
+    crowdNoise = null;
+    crowdLfo = null;
+    window.setTimeout(() => {
+      try { source.stop(); } catch (_) {}
+      try { lfo.stop(); } catch (_) {}
+    }, 900);
+  }
+
+  function clap() {
+    const ctx = getAudioContext();
+    if (!ctx || !soundEnabled) return;
+    const now = ctx.currentTime;
+    const duration = 0.055 + Math.random() * 0.075;
+    const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      const fade = 1 - i / length;
+      data[i] = (Math.random() * 2 - 1) * fade * fade;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 850 + Math.random() * 1500;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.18, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) {
+      pan.pan.value = Math.random() * 1.6 - 0.8;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(pan);
+      pan.connect(ctx.destination);
+    } else {
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+    }
+    source.start(now);
+    source.stop(now + duration);
+  }
+
+  function startApplause() {
+    if (!soundEnabled || applauseTimer) return;
+    const endAt = Date.now() + 4200;
+    const playBurst = () => {
+      if (!soundEnabled || Date.now() >= endAt) {
+        window.clearInterval(applauseTimer);
+        applauseTimer = null;
+        return;
+      }
+      const count = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < count; i++) window.setTimeout(clap, Math.random() * 180);
+    };
+    playBurst();
+    applauseTimer = window.setInterval(playBurst, 180);
+  }
+
+  function setSoundEnabled(enabled) {
+    soundEnabled = enabled;
+    if (soundButton) {
+      soundButton.setAttribute("aria-pressed", String(enabled));
+      soundButton.textContent = enabled ? "🔊　Son activé" : "🔇　Activer le son";
+    }
+    if (enabled && root.classList.contains("is-running") && finishCount < results.length) startCrowd();
+    else stopCrowd();
+  }
+
+  if (soundButton) {
+    soundButton.addEventListener("click", () => {
+      setSoundEnabled(!soundEnabled);
+      if (soundEnabled && finishCount === results.length) startApplause();
+    });
+  }
+
   function setDistances() {
     results.forEach(item => {
       const track = item.lane.querySelector(".track");
@@ -92,6 +225,10 @@
     window.clearTimeout(item.fallback);
     item.lane.querySelector(".rank").textContent = labels[item.rank];
     finishCount += 1;
+    if (item.rank === 0) {
+      stopCrowd();
+      startApplause();
+    }
 
     if (finishCount === results.length) {
       winnerName.textContent = winner.name;
@@ -122,6 +259,7 @@
     void root.offsetWidth;
 
     root.classList.add("is-running");
+    if (soundEnabled) startCrowd();
 
     // Secours pour afficher le rang même si animationend n'est pas envoyé.
     results.forEach(item => {
