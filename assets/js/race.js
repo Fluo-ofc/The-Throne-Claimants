@@ -15,9 +15,7 @@
     return;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const postId = params.get("post");
-
+  const postId = new URLSearchParams(window.location.search).get("post");
   if (!postId) {
     if (errorPanel) errorPanel.hidden = false;
     replayButton.disabled = true;
@@ -44,31 +42,54 @@
     };
   }
 
-  // Nouvelle version du tirage : le même post obtient un classement différent.
-  const random = seededRandom(hashString("TTC-NOEL-2026-V2|" + postId));
-  const results = lanes.map((lane, index) => ({
+  // Tirage V3 : un classement complet est mélangé pour chaque publication.
+  const random = seededRandom(hashString("TTC-NOEL-2026-V3|" + postId));
+  const results = lanes.map(lane => ({
     lane,
     runner: lane.querySelector(".runner"),
     name: lane.querySelector(".runner").getAttribute("aria-label"),
-    duration: 4.7 + random() * 2.8 + index * 0.0001
+    rank: 0,
+    duration: 0,
+    finished: false,
+    fallback: null
   }));
 
-  results.sort((a, b) => a.duration - b.duration);
-  const winner = results[0];
+  // Mélange Fisher-Yates : chaque renne peut gagner.
+  for (let i = results.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [results[i], results[j]] = [results[j], results[i]];
+  }
+
   const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
-  results.forEach(({ lane, duration }) => {
-    lane.style.setProperty("--run-duration", duration.toFixed(3) + "s");
+  results.forEach((item, index) => {
+    item.rank = index;
+    item.duration = 4.8 + index * 0.85 + random() * 0.25;
+    item.lane.style.setProperty("--run-duration", item.duration.toFixed(3) + "s");
   });
 
+  const winner = results[0];
   let resizeTimer = null;
   let finishCount = 0;
 
   function setDistances() {
     results.forEach(({ lane, runner }) => {
       const track = lane.querySelector(".track");
-      const distance = Math.max(0, track.clientWidth - runner.offsetWidth - 8);
+      const distance = Math.max(0, track.clientWidth - runner.offsetWidth);
       lane.style.setProperty("--run-distance", distance + "px");
     });
+  }
+
+  function finish(item) {
+    if (item.finished) return;
+    item.finished = true;
+    window.clearTimeout(item.fallback);
+    item.lane.querySelector(".rank").textContent = labels[item.rank];
+    finishCount++;
+
+    if (finishCount === results.length) {
+      winnerName.textContent = winner.name;
+      winnerPanel.hidden = false;
+    }
   }
 
   function replay() {
@@ -76,34 +97,37 @@
     winnerPanel.hidden = true;
     root.classList.remove("is-running");
 
-    results.forEach(({ lane, runner }) => {
-      lane.querySelector(".rank").textContent = "";
-      runner.style.animation = "none";
+    results.forEach(item => {
+      item.finished = false;
+      window.clearTimeout(item.fallback);
+      item.lane.querySelector(".rank").textContent = "";
+      item.runner.style.animation = "none";
     });
 
     void root.offsetWidth;
     setDistances();
 
-    results.forEach(({ runner }) => {
-      runner.style.animation = "";
+    results.forEach(item => {
+      item.runner.style.animation = "";
     });
 
     void root.offsetWidth;
     root.classList.add("is-running");
+
+    // Secours si le navigateur ne déclenche pas animationend.
+    results.forEach(item => {
+      item.fallback = window.setTimeout(
+        () => finish(item),
+        item.duration * 1000 + 150
+      );
+    });
   }
 
-  // Chaque renne affiche son rang dès la fin de sa propre animation.
-  results.forEach(({ lane, runner }) => {
-    runner.addEventListener("animationend", (event) => {
-      if (event.animationName !== "reindeer-run") return;
-      const rank = results.findIndex(item => item.runner === runner);
-      lane.querySelector(".rank").textContent = labels[rank];
-      finishCount++;
-
-      if (finishCount === results.length) {
-        winnerName.textContent = winner.name;
-        winnerPanel.hidden = false;
-      }
+  // Le rang apparaît à l'arrêt du renne, dès la fin de son animation.
+  results.forEach(item => {
+    item.runner.addEventListener("animationend", event => {
+      if (event.target !== item.runner || event.animationName !== "reindeer-run") return;
+      finish(item);
     });
   });
 
