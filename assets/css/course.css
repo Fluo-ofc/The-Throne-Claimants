@@ -29,7 +29,7 @@ body{margin:0;padding:16px;background:#10152d;color:#fff4dc;font-family:Georgia,
 .snow-trail{position:absolute;bottom:2px;left:0;width:100%;height:9px;border-radius:50%;background:#fff;opacity:.75;filter:blur(3px)}
 .ttc-race.is-running .runner{animation:reindeer-run var(--run-duration,6s) linear forwards}
 @keyframes reindeer-run{0%{transform:translateX(0) translateY(0) scaleX(-1)}50%{transform:translateX(0) translateY(-5px) scaleX(-1)}100%{transform:translateX(var(--run-distance)) translateY(0) scaleX(-1)}}
-.finish-line{position:absolute;top:8px;right:7px;bottom:8px;z-index:4;display:flex;width:53px;flex-direction:column;align-items:center;justify-content:center;border-left:5px solid #f5d17c;background:linear-gradient(90deg,#ffffff25,#00000020);box-shadow:0 0 17px #ffdc8a}
+.finish-line{position:absolute;top:8px;right:19px;bottom:8px;z-index:4;display:flex;width:53px;flex-direction:column;align-items:center;justify-content:center;border-left:5px solid #f5d17c;background:linear-gradient(90deg,#ffffff25,#00000020);box-shadow:0 0 17px #ffdc8a}
 .finish-line span{font-size:36px}
 .finish-line small{font-family:Arial,sans-serif;font-size:8px;font-weight:bold;color:#fff4d2}
 .winner-panel{position:relative;width:84%;margin:22px auto 10px;padding:13px;text-align:center;border:4px solid #d5a04c;border-radius:50px;background:linear-gradient(135deg,#38231d,#81502c,#39221b);box-shadow:0 0 20px #f4c76d;animation:winner-appear .7s ease both}
