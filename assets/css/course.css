@@ -51,11 +51,6 @@ body{margin:0;padding:16px;background:#10152d;color:#fff4dc;font-family:Georgia,
 .winner-stars{margin-top:5px;color:#ffdf80}
 @keyframes winner-appear{from{opacity:0;transform:translateY(15px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 .race-footer{padding:18px 10px 20px;text-align:center;background:linear-gradient(#292447,#11152d)}
-.race-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
-.sound-button{display:inline-block;padding:11px 22px;border:2px solid #b8c8e8;border-radius:40px;background:linear-gradient(#45577d,#25304f);color:#fff;font-family:Georgia,serif;font-size:clamp(15px,2.2vw,19px);cursor:pointer;box-shadow:0 3px 0 #141c36;transition:filter .2s,transform .2s}
-.sound-button:hover{filter:brightness(1.15);transform:translateY(-2px)}
-.sound-button[aria-pressed="true"]{border-color:#f5d17c;background:linear-gradient(#547c58,#29452f)}
-.sound-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .replay-button{display:inline-block;padding:12px 35px;border:3px solid #f5c46b;border-radius:40px;background:linear-gradient(#d52d45,#8e1026);color:#fff;font-family:Georgia,serif;font-size:clamp(17px,2.5vw,22px);cursor:pointer;box-shadow:0 4px 0 #53101d,0 0 15px #ffb1a0;transition:transform .2s,filter .2s}
 .replay-button:hover{filter:brightness(1.15);transform:translateY(-2px)}
 .replay-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
