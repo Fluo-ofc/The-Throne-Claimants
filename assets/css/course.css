@@ -58,3 +58,6 @@ body{margin:0;padding:16px;background:#10152d;color:#fff4dc;font-family:Georgia,
 .race-error{padding:10px;color:#ffd2d2;text-align:center}
 @media(max-width:600px){body{padding:5px}.ttc-race{border-width:3px;border-radius:12px}.race-header{min-height:150px;padding:37px 5px 20px}.wood-sign{width:91%;padding:12px 5px}.moon{left:2%}.castle{right:2%}.race-area{padding:6px 43px 6px 5px}.race-lanes{gap:7px}.race-lane{min-height:84px}.runner-card{flex-basis:104px;min-height:67px;padding:5px}.runner-card strong{font-size:15px}.runner-card small{font-size:10px}.track{height:75px}.runner-accessory{font-size:14px}.finish-line{right:9px;width:34px}.finish-line span{font-size:25px}.finish-line small{font-size:6px}.winner-panel{width:94%;padding:10px}.replay-button{padding:10px 22px}}
 @media(prefers-reduced-motion:reduce){.ttc-race.is-running .runner{animation-duration:.1s!important}.winner-panel{animation:none}}
+
+.runner.is-finished .runner-motion{animation:none!important;transform:translateY(0)!important}
+.runner.is-finished::before,.runner.is-finished::after{animation:none!important;opacity:0!important}
