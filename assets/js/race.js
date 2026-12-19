@@ -69,6 +69,10 @@
     return;
   }
 
+  results.forEach(item => {
+    item.lane.style.setProperty("--run-duration", item.duration.toFixed(2) + "s");
+  });
+
   const winner = results[0];
   let resizeTimer = null;
   let finishCount = 0;
