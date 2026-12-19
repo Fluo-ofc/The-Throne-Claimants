@@ -88,6 +88,7 @@
   function finish(item) {
     if (item.finished) return;
     item.finished = true;
+    item.runner.classList.add("is-finished");
     window.clearTimeout(item.fallback);
     item.lane.querySelector(".rank").textContent = labels[item.rank];
     finishCount += 1;
@@ -107,6 +108,7 @@
       item.finished = false;
       window.clearTimeout(item.fallback);
       item.lane.querySelector(".rank").textContent = "";
+      item.runner.classList.remove("is-finished");
       item.runner.style.animation = "none";
     });
 
