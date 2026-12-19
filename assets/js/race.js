@@ -23,52 +23,39 @@
     return;
   }
 
-  function hashString(value) {
-    let hash = 2166136261;
-    for (let i = 0; i < value.length; i++) {
-      hash ^= value.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
+  // CLASSEMENT MANUEL
+  // Change simplement l'ordre des quatre identifiants ci-dessous.
+  // 1er = gagnant, 2e = deuxième, 3e = troisième, 4e = dernier.
+  // Identifiants : rudolph, comete, tonnerre, eclair.
+  const classementManuel = ["comete", "rudolph", "eclair", "tonnerre"];
+
+  const lanesById = new Map(lanes.map(lane => [lane.dataset.runner, lane]));
+  const classementValide =
+    classementManuel.length === 4 &&
+    new Set(classementManuel).size === 4 &&
+    classementManuel.every(id => lanesById.has(id));
+
+  if (!classementValide) {
+    if (errorPanel) {
+      errorPanel.hidden = false;
+      errorPanel.textContent = "Le classement manuel est invalide. Vérifiez les quatre identifiants dans race.js.";
     }
-    return hash >>> 0;
+    replayButton.disabled = true;
+    return;
   }
 
-  function seededRandom(seed) {
-    let state = seed || 1;
-    return () => {
-      state ^= state << 13;
-      state ^= state >>> 17;
-      state ^= state << 5;
-      return (state >>> 0) / 4294967296;
+  // L'ordre choisi ci-dessus détermine le classement, sans tirage automatique.
+  const results = classementManuel.map((id, rank) => {
+    const lane = lanesById.get(id);
+    const runner = lane.querySelector(".runner");
+    return {
+      lane,
+      runner,
+      name: runner.getAttribute("aria-label"),
+      rank,
+      duration: 4.8 + rank * 0.85
     };
-  }
-
-  // Tirage V3 : un classement complet est mélangé pour chaque publication.
-  const random = seededRandom(hashString("TTC-NOEL-2026-V3|" + postId));
-  const results = lanes.map(lane => ({
-    lane,
-    runner: lane.querySelector(".runner"),
-    name: lane.querySelector(".runner").getAttribute("aria-label"),
-    rank: 0,
-    duration: 0,
-    finished: false,
-    fallback: null
-  }));
-
-  // Mélange Fisher-Yates : chaque renne peut gagner.
-  for (let i = results.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [results[i], results[j]] = [results[j], results[i]];
-  }
-
-  // Garantit que ce nouveau tirage diffère de l'ancien classement V2.
-  const previousRandom = seededRandom(hashString("TTC-NOEL-2026-V2|" + postId));
-  const previousOrder = lanes.map((lane, index) => ({
-    lane,
-    duration: 4.7 + previousRandom() * 2.8 + index * 0.0001
-  })).sort((a, b) => a.duration - b.duration).map(item => item.lane);
-  if (results.every((item, index) => item.lane === previousOrder[index])) {
-    [results[0], results[1]] = [results[1], results[0]];
-  }
+  });
 
   const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
   results.forEach((item, index) => {
