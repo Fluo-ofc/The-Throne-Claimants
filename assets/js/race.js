@@ -60,6 +60,16 @@
     [results[i], results[j]] = [results[j], results[i]];
   }
 
+  // Garantit que ce nouveau tirage diffère de l'ancien classement V2.
+  const previousRandom = seededRandom(hashString("TTC-NOEL-2026-V2|" + postId));
+  const previousOrder = lanes.map((lane, index) => ({
+    lane,
+    duration: 4.7 + previousRandom() * 2.8 + index * 0.0001
+  })).sort((a, b) => a.duration - b.duration).map(item => item.lane);
+  if (results.every((item, index) => item.lane === previousOrder[index])) {
+    [results[0], results[1]] = [results[1], results[0]];
+  }
+
   const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
   results.forEach((item, index) => {
     item.rank = index;
