@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a3b">
+  <title>La grande course de Noël | The Throne Claimants</title>
+  <link rel="stylesheet" href="assets/css/course.css">
+</head>
+<body>
+  <main class="ttc-race" id="ttc-noel-course">
+    <header class="race-header">
+      <span class="moon" aria-hidden="true">🌕</span>
+      <span class="castle" aria-hidden="true">🏰</span>
+      <div class="snowflakes" aria-hidden="true">✦　❄　✧　✦　❄　✧　✦</div>
+      <div class="wood-sign">
+        <span class="sign-flourish" aria-hidden="true">❄</span>
+        <h1>La grande course de Noël</h1>
+        <p>Quel renne atteindra la ligne en premier ?</p>
+      </div>
+      <p class="header-trees" aria-hidden="true">🎄　🌲　🎄　🌲　🎄　🌲　🎄</p>
+    </header>
+
+    <section class="race-area" aria-label="Course des quatre rennes">
+      <div class="race-lanes">
+        <article class="race-lane lane-red" data-runner="rudolph">
+          <div class="runner-card"><span class="antlers">♞</span><strong>Rudolph</strong><small class="rank"></small></div>
+          <div class="track"><div class="runner" aria-label="Rudolph">🦌<span class="runner-accessory">🎀</span></div><div class="snow-trail"></div></div>
+        </article>
+        <article class="race-lane lane-blue" data-runner="comete">
+          <div class="runner-card"><span class="antlers">♞</span><strong>Comète</strong><small class="rank"></small></div>
+          <div class="track"><div class="runner" aria-label="Comète">🦌<span class="runner-accessory">❄️</span></div><div class="snow-trail"></div></div>
+        </article>
+        <article class="race-lane lane-green" data-runner="tonnerre">
+          <div class="runner-card"><span class="antlers">♞</span><strong>Tonnerre</strong><small class="rank"></small></div>
+          <div class="track"><div class="runner" aria-label="Tonnerre">🦌<span class="runner-accessory">🎄</span></div><div class="snow-trail"></div></div>
+        </article>
+        <article class="race-lane lane-gold" data-runner="eclair">
+          <div class="runner-card"><span class="antlers">♞</span><strong>Éclair</strong><small class="rank"></small></div>
+          <div class="track"><div class="runner" aria-label="Éclair">🦌<span class="runner-accessory">✨</span></div><div class="snow-trail"></div></div>
+        </article>
+      </div>
+      <div class="finish-line" aria-label="Ligne d'arrivée"><span>🏁</span><small>ARRIVÉE</small></div>
+    </section>
+
+    <section class="winner-panel" id="winner-panel" hidden aria-live="polite">
+      <div class="winner-cup">🏆</div>
+      <p class="winner-name" id="winner-name">Rudolph</p>
+      <strong>remporte la course !</strong>
+      <div class="winner-stars">✦　★　✦</div>
+    </section>
+
+    <footer class="race-footer">
+      <button class="replay-button" id="replay-button" type="button">↻　Recommencer</button>
+      <p>Joyeuses fêtes sur The Throne Claimants !</p>
+    </footer>
+    <p class="race-error" id="race-error" hidden>La course n'a pas pu être initialisée. Vérifiez le paramètre « post » dans l'adresse.</p>
+  </main>
+  <script src="assets/js/race.js" defer></script>
+</body>
+</html>
