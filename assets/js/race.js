@@ -15,7 +15,6 @@
     return;
   }
 
-  // La valeur "post" doit être l'identifiant unique du message Forumactif.
   const params = new URLSearchParams(window.location.search);
   const postId = params.get("post");
 
@@ -26,7 +25,6 @@
     return;
   }
 
-  // Hash stable : même identifiant = même graine sur tous les appareils.
   function hashString(value) {
     let hash = 2166136261;
     for (let i = 0; i < value.length; i++) {
@@ -46,64 +44,68 @@
     };
   }
 
-  // Tirage unique au chargement. Aucune valeur n'est recalculée au replay.
-  const random = seededRandom(hashString("TTC-NOEL-2026|" + postId));
+  // Nouvelle version du tirage : le même post obtient un classement différent.
+  const random = seededRandom(hashString("TTC-NOEL-2026-V2|" + postId));
   const results = lanes.map((lane, index) => ({
     lane,
+    runner: lane.querySelector(".runner"),
     name: lane.querySelector(".runner").getAttribute("aria-label"),
     duration: 4.7 + random() * 2.8 + index * 0.0001
   }));
 
   results.sort((a, b) => a.duration - b.duration);
   const winner = results[0];
+  const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
   results.forEach(({ lane, duration }) => {
     lane.style.setProperty("--run-duration", duration.toFixed(3) + "s");
   });
-  const longestDuration = Math.max(...results.map(item => item.duration));
 
-  let finishTimer = null;
   let resizeTimer = null;
+  let finishCount = 0;
 
   function setDistances() {
-    // Mesure la piste après mise en page, pour arrêter chaque renne avant le drapeau.
-    results.forEach(({ lane }) => {
+    results.forEach(({ lane, runner }) => {
       const track = lane.querySelector(".track");
-      const runner = lane.querySelector(".runner");
       const distance = Math.max(0, track.clientWidth - runner.offsetWidth - 8);
       lane.style.setProperty("--run-distance", distance + "px");
     });
   }
 
   function replay() {
-    window.clearTimeout(finishTimer);
+    finishCount = 0;
     winnerPanel.hidden = true;
     root.classList.remove("is-running");
 
-    results.forEach(({ lane }) => {
+    results.forEach(({ lane, runner }) => {
       lane.querySelector(".rank").textContent = "";
-      lane.querySelector(".runner").style.animation = "none";
+      runner.style.animation = "none";
     });
 
-    // Force le navigateur à réinitialiser les animations.
     void root.offsetWidth;
     setDistances();
 
-    results.forEach(({ lane }) => {
-      lane.querySelector(".runner").style.animation = "";
+    results.forEach(({ runner }) => {
+      runner.style.animation = "";
     });
 
     void root.offsetWidth;
     root.classList.add("is-running");
-
-    finishTimer = window.setTimeout(() => {
-      const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
-      results.forEach(({ lane }, index) => {
-        lane.querySelector(".rank").textContent = labels[index];
-      });
-      winnerName.textContent = winner.name;
-      winnerPanel.hidden = false;
-    }, longestDuration * 1000 + 250);
   }
+
+  // Chaque renne affiche son rang dès la fin de sa propre animation.
+  results.forEach(({ lane, runner }) => {
+    runner.addEventListener("animationend", (event) => {
+      if (event.animationName !== "reindeer-run") return;
+      const rank = results.findIndex(item => item.runner === runner);
+      lane.querySelector(".rank").textContent = labels[rank];
+      finishCount++;
+
+      if (finishCount === results.length) {
+        winnerName.textContent = winner.name;
+        winnerPanel.hidden = false;
+      }
+    });
+  });
 
   replayButton.addEventListener("click", replay);
   window.addEventListener("resize", () => {
@@ -113,6 +115,5 @@
     }, 120);
   });
 
-  // Lancer la course dès que la page est prête.
   requestAnimationFrame(replay);
 })();
