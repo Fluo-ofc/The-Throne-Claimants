@@ -4,77 +4,80 @@
   const root = document.getElementById("ttc-noel-course");
   if (!root) return;
 
-  const lanes = [...root.querySelectorAll(".race-lane")];
+  const lanes = Array.from(root.querySelectorAll(".race-lane"));
   const winnerPanel = document.getElementById("winner-panel");
   const winnerName = document.getElementById("winner-name");
   const replayButton = document.getElementById("replay-button");
   const errorPanel = document.getElementById("race-error");
 
+  function showError(message) {
+    if (errorPanel) {
+      errorPanel.textContent = message;
+      errorPanel.hidden = false;
+    }
+    if (replayButton) replayButton.disabled = true;
+  }
+
   if (lanes.length !== 4 || !winnerPanel || !winnerName || !replayButton) {
-    if (errorPanel) errorPanel.hidden = false;
+    showError("La course n'a pas pu être initialisée. Vérifiez le contenu de la page.");
     return;
   }
 
   const postId = new URLSearchParams(window.location.search).get("post");
   if (!postId) {
-    if (errorPanel) errorPanel.hidden = false;
-    replayButton.disabled = true;
-    replayButton.textContent = "Identifiant de publication manquant";
+    showError("Identifiant de publication manquant.");
     return;
   }
 
   // CLASSEMENT MANUEL
-  // Change simplement l'ordre des quatre identifiants ci-dessous.
-  // 1er = gagnant, 2e = deuxième, 3e = troisième, 4e = dernier.
+  // Change uniquement l'ordre des identifiants ci-dessous.
+  // Le premier gagne, le dernier termine quatrième.
   // Identifiants : rudolph, comete, tonnerre, eclair.
   const classementManuel = ["comete", "eclair", "rudolph", "tonnerre"];
 
   const lanesById = new Map(lanes.map(lane => [lane.dataset.runner, lane]));
-  const classementValide =
+  const validRanking =
     classementManuel.length === 4 &&
     new Set(classementManuel).size === 4 &&
     classementManuel.every(id => lanesById.has(id));
 
-  if (!classementValide) {
-    if (errorPanel) {
-      errorPanel.hidden = false;
-      errorPanel.textContent = "Le classement manuel est invalide. Vérifiez les quatre identifiants dans race.js.";
-    }
-    replayButton.disabled = true;
+  if (!validRanking) {
+    showError("Classement manuel invalide. Utilisez une seule fois chacun des quatre identifiants.");
     return;
   }
 
-  // L'ordre choisi ci-dessus détermine le classement, sans tirage automatique.
+  const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
   const results = classementManuel.map((id, rank) => {
     const lane = lanesById.get(id);
     const runner = lane.querySelector(".runner");
+    if (!runner || !lane.querySelector(".track") || !lane.querySelector(".rank")) {
+      return null;
+    }
     return {
       lane,
       runner,
-      name: runner.getAttribute("aria-label"),
+      name: runner.getAttribute("aria-label") || id,
       rank,
-      duration: 4.8 + rank * 0.85,
+      duration: 5 + rank * 1.15,
       finished: false,
       fallback: null
     };
   });
 
-  const labels = ["🥇 1re place", "🥈 2e place", "🥉 3e place", "4e place"];
-  results.forEach((item, index) => {
-    item.rank = index;
-    item.duration = 4.8 + index * 0.85;
-    item.lane.style.setProperty("--run-duration", item.duration.toFixed(3) + "s");
-  });
+  if (results.some(item => !item)) {
+    showError("Un élément de la course est manquant dans la page.");
+    return;
+  }
 
   const winner = results[0];
   let resizeTimer = null;
   let finishCount = 0;
 
   function setDistances() {
-    results.forEach(({ lane, runner }) => {
-      const track = lane.querySelector(".track");
-      const distance = Math.max(0, track.clientWidth - runner.offsetWidth);
-      lane.style.setProperty("--run-distance", distance + "px");
+    results.forEach(item => {
+      const track = item.lane.querySelector(".track");
+      const distance = Math.max(0, track.clientWidth - item.runner.getBoundingClientRect().width);
+      item.lane.style.setProperty("--run-distance", distance + "px");
     });
   }
 
@@ -83,7 +86,7 @@
     item.finished = true;
     window.clearTimeout(item.fallback);
     item.lane.querySelector(".rank").textContent = labels[item.rank];
-    finishCount++;
+    finishCount += 1;
 
     if (finishCount === results.length) {
       winnerName.textContent = winner.name;
@@ -103,39 +106,41 @@
       item.runner.style.animation = "none";
     });
 
-    void root.offsetWidth;
+    // Recalcule la distance avant de relancer les animations.
     setDistances();
+    void root.offsetWidth;
 
     results.forEach(item => {
       item.runner.style.animation = "";
     });
-
     void root.offsetWidth;
+
     root.classList.add("is-running");
 
-    // Secours si le navigateur ne déclenche pas animationend.
+    // Secours pour afficher le rang même si animationend n'est pas envoyé.
     results.forEach(item => {
       item.fallback = window.setTimeout(
         () => finish(item),
-        item.duration * 1000 + 150
+        item.duration * 1000 + 300
       );
     });
   }
 
-  // Le rang apparaît à l'arrêt du renne, dès la fin de son animation.
   results.forEach(item => {
     item.runner.addEventListener("animationend", event => {
-      if (event.target !== item.runner || event.animationName !== "reindeer-run") return;
-      finish(item);
+      if (event.target === item.runner && event.animationName === "reindeer-run") {
+        finish(item);
+      }
     });
   });
 
   replayButton.addEventListener("click", replay);
+
   window.addEventListener("resize", () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       if (!root.classList.contains("is-running")) setDistances();
-    }, 120);
+    }, 150);
   });
 
   requestAnimationFrame(replay);
