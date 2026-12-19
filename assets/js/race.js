@@ -56,6 +56,9 @@
 
   results.sort((a, b) => a.duration - b.duration);
   const winner = results[0];
+  results.forEach(({ lane, duration }) => {
+    lane.style.setProperty("--run-duration", duration.toFixed(3) + "s");
+  });
   const longestDuration = Math.max(...results.map(item => item.duration));
 
   let finishTimer = null;
