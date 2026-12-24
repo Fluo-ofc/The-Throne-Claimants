@@ -16,7 +16,7 @@ $('#account-options').addEventListener('click',()=>alert('Les paramètres du com
 
 const charKey='forumly-demo-characters';
 let chars=read(charKey,[]);
-const profileDefaults=[{match:/dorian/i,url:'https://the-throne-claimants.forumactif.com/u39',username:'Dorian'},{match:/searys/i,url:'https://the-throne-claimants.forumactif.com/u8',username:'Searys'}];
+const profileDefaults=[{match:/dorian/i,url:'https://the-throne-claimants.forumactif.com/u39',username:'Dorian'},{match:/searys/i,url:'https://the-throne-claimants.forumactif.com/u8',username:'Searys'},{match:/alyse/i,url:'https://the-throne-claimants.forumactif.com/u72',username:'Alyse Mallister'}];
 let profileMigration=false;
 chars=chars.map(c=>{const found=profileDefaults.find(p=>p.match.test(c.name||''));if(found&&!c.profileUrl){profileMigration=true;return {...c,profileUrl:found.url,forumUsername:c.forumUsername||found.username};}return c;});
 if(profileMigration)save(charKey,chars);
