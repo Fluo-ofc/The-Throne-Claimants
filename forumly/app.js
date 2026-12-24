@@ -15,9 +15,11 @@ $('#notifications').addEventListener('click',()=>alert('Aucune nouvelle notifica
 $('#account-options').addEventListener('click',()=>alert('Les paramètres du compte arriveront avec les comptes utilisateurs.'));
 
 const charKey='forumly-demo-characters';
-const defaults=[{id:'searys',name:'Searys Belaerys',actor:'',profession:'',image:'',info:'Maison Belaerys · Violets',status:'Actif'},{id:'alyse',name:'Alyse Mallister',actor:'',profession:'',image:'',info:'Maison Mallister · Rouges',status:'Actif'},{id:'dorian',name:'Dorian',actor:'',profession:'',image:'',info:'Maison Tully · Conflans',status:'Actif'}];
-let chars=read(charKey,defaults);if(!localStorage.getItem(charKey))save(charKey,chars);
-const rpKey='forumly-demo-rps';let rps=read(rpKey);
+let chars=read(charKey,[]);
+// Retire uniquement les personnages de démonstration injectés par l'ancienne version.
+const demoIds=new Set(['searys','alyse','dorian']);
+if(chars.some(c=>demoIds.has(c.id))){chars=chars.filter(c=>!demoIds.has(c.id));save(charKey,chars);}
+const rpKey='forumly-demo-rps';let rps=read(rpKey,[]);
 const rpForm=$('#rp-form'),chForm=$('#character-form');
 const syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
