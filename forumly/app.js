@@ -83,10 +83,28 @@ chForm.addEventListener('submit',e=>{
 const setupRecords=config=>{
  let items=read(config.key);const form=$(config.form);
  const render=()=>$(config.list).innerHTML=items.map(config.row).join('')||config.empty;
- $(config.add).addEventListener('click',()=>{form.reset();form.elements.id.value='';$(config.remove).hidden=true;open(config.dialog)});
- document.addEventListener('click',e=>{const b=e.target.closest(config.editSelector);if(!b)return;const item=items.find(x=>x.id===b.dataset[config.dataset]);if(!item)return;Object.keys(config.fields).forEach(k=>form.elements[k].value=item[k]??'');$(config.remove).hidden=false;open(config.dialog)});
- $(config.remove).addEventListener('click',()=>{const id=form.elements.id.value;if(id&&confirm(config.confirm)){items=items.filter(x=>x.id!==id);save(config.key,items);render();close(config.dialog)}});
- form.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(form),id=f.get('id')||'record-'+Date.now(),item={id};Object.keys(config.fields).forEach(k=>item[k]=String(f.get(k)||'').trim());if(config.required.some(k=>!item[k])){form.reportValidity();return}const i=items.findIndex(x=>x.id===id);if(i<0)items.unshift(item);else items[i]=item;save(config.key,items);render();close(config.dialog);form.reset()});
+ $(config.add).addEventListener('click',()=>{
+  form.reset();form.elements.id.value='';$(config.remove).hidden=true;open(config.dialog);
+ });
+ document.addEventListener('click',e=>{
+  const b=e.target.closest(config.editSelector);if(!b)return;
+  const item=items.find(x=>x.id===b.dataset[config.dataset]);if(!item)return;
+  form.reset();form.elements.id.value=item.id;
+  Object.keys(config.fields).forEach(k=>{if(form.elements[k])form.elements[k].value=item[k]??'';});
+  $(config.remove).hidden=false;open(config.dialog);
+ });
+ $(config.remove).addEventListener('click',()=>{
+  const id=form.elements.id.value;
+  if(id&&confirm(config.confirm)){items=items.filter(x=>x.id!==id);save(config.key,items);render();close(config.dialog);form.reset();}
+ });
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=new FormData(form),id=String(f.get('id')||'record-'+Date.now()),item={id};
+  Object.keys(config.fields).forEach(k=>item[k]=String(f.get(k)||'').trim());
+  if(config.required.some(k=>!item[k])){form.reportValidity();return;}
+  const i=items.findIndex(x=>x.id===id);if(i<0)items.unshift(item);else items[i]=item;
+  save(config.key,items);render();close(config.dialog);form.reset();
+ });
  render();
 };
 setupRecords({key:'forumly-demo-timeline',form:'#timeline-form',dialog:'timeline-dialog',list:'#timeline-list',add:'#add-timeline',remove:'#delete-timeline',editSelector:'[data-tl-edit]',dataset:'tlEdit',fields:{character:'',date:'',title:'',details:''},required:['character','date','title'],confirm:'Supprimer cet événement ?',empty:'<p class="muted">Aucun événement. Ajoutez-en un.</p>',row:t=>'<article class="record"><div><b>'+esc(t.title)+'</b><small>'+esc(t.date)+' · '+esc(t.character)+'</small><p>'+esc(t.details)+'</p></div><button type="button" class="edit-character" data-tl-edit="'+esc(t.id)+'">Modifier</button></article>'});
