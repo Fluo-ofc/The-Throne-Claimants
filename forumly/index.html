@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171a3b">
   <title>Forumly | Suivi de forum</title>
-  <link rel="stylesheet" href="style.css?v=topics-manual-dates-1">
-  <script src="app.js?v=topics-manual-dates-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=live-data-2">
+  <script src="app.js?v=live-data-2" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -16,7 +16,7 @@
       <p class="nav-label">MENU PRINCIPAL</p>
       <nav>
         <button class="nav-link active" data-view="dashboard"><span>⌂</span> Tableau de bord</button>
-        <button class="nav-link" data-view="characters"><span>♙</span> Mes personnages <em>3</em></button>
+        <button class="nav-link" data-view="characters"><span>♙</span> Mes personnages <em>0</em></button>
         <button class="nav-link" data-view="rps"><span>▤</span> Mes sujets</button>
         <button class="nav-link" data-view="timeline"><span>◷</span> Chronologies</button>
         <button class="nav-link" data-view="codes"><span>⌘</span> Mes codes</button>
@@ -33,18 +33,14 @@
       <section class="page" id="view-dashboard">
         <div class="welcome"><div><p class="eyebrow">MERCREDI 24 DÉCEMBRE 2026</p><h1>Bonjour, Fluo <span>✦</span></h1><p class="muted">Voici le suivi de votre activité sur le forum.</p></div><button class="primary" data-add-rp>＋ Ajouter un RP</button></div>
         <div class="stats">
-          <article class="stat-card" data-go="characters" role="button" tabindex="0"><div class="stat-icon lilac">♙</div><div><span>Personnages</span><strong id="stat-characters">3</strong><small>Dans votre espace</small></div></article>
-          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon peach">▤</div><div><span>RP en cours</span><strong id="stat-active">4</strong><small>À faire avancer</small></div></article>
-          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon mint">✓</div><div><span>RP terminés</span><strong id="stat-done">12</strong><small>Cette année</small></div></article>
-          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon blue">◷</div><div><span>À relancer</span><strong id="stat-late">2</strong><small>En attente de réponse</small></div></article>
+          <article class="stat-card" data-go="characters" role="button" tabindex="0"><div class="stat-icon lilac">♙</div><div><span>Personnages</span><strong id="stat-characters">0</strong><small>Dans votre espace</small></div></article>
+          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon peach">▤</div><div><span>RP en cours</span><strong id="stat-active">0</strong><small>À faire avancer</small></div></article>
+          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon mint">✓</div><div><span>RP terminés</span><strong id="stat-done">0</strong><small>Cette année</small></div></article>
+          <article class="stat-card" data-go="rps" role="button" tabindex="0"><div class="stat-icon blue">◷</div><div><span>À relancer</span><strong id="stat-late">0</strong><small>En attente de réponse</small></div></article>
         </div>
         <div class="content-grid">
           <section class="panel activity-panel"><div class="panel-head"><div><h2>Mes RP</h2><p class="muted">Retrouvez vos sujets récents.</p></div><button class="text-btn" data-go="rps">Tout afficher ↗</button></div>
-            <div class="rp-list" id="recent-rps">
-              <article class="rp-row"><div class="rp-symbol rose">✦</div><div class="rp-info"><b>Une promesse au bord de l'eau</b><small>Alyse Mallister · Vivesaigues</small></div><span class="status ongoing">En cours</span></article>
-              <article class="rp-row"><div class="rp-symbol blue">✧</div><div class="rp-info"><b>Les ombres de la cour</b><small>Searys Belaerys · Port-Réal</small></div><span class="status waiting">En attente</span></article>
-              <article class="rp-row"><div class="rp-symbol gold">✦</div><div class="rp-info"><b>Sur les routes du Conflans</b><small>Dorian · Conflans</small></div><span class="status ongoing">En cours</span></article>
-              <article class="rp-row"><div class="rp-symbol green">✧</div><div class="rp-info"><b>Un nouveau départ</b><small>Alyse Mallister · Salvemer</small></div><span class="status completed">Terminé</span></article>
+            <div class="rp-list" id="recent-rps"><p class="muted">Aucun sujet enregistré pour le moment.</p>
             </div>
           </section>
           <section class="panel characters-panel"><div class="panel-head"><div><h2>Mes personnages</h2><p class="muted">Vos personnages suivis.</p></div><button class="text-btn" data-go="characters">Voir tout ↗</button></div>
