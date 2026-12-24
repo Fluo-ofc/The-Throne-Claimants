@@ -56,7 +56,7 @@ const linkChallengeKey='forumly-searys-challenge';
 let linkDeviceId=localStorage.getItem('forumly-device-id');
 if(!linkDeviceId){linkDeviceId=crypto.randomUUID();localStorage.setItem('forumly-device-id',linkDeviceId);}
 if(linkApiInput){
- const savedApi=localStorage.getItem(linkApiKey)||'';
+ const savedApi=localStorage.getItem(linkApiKey)||'https://the-throne-claimants.christa-vanaerschot-pro.workers.dev';
  linkApiInput.value=savedApi;
  const savedChallenge=read(linkChallengeKey,null);
  if(savedChallenge&&savedChallenge.code&&savedChallenge.challengeId){
