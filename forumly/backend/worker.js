@@ -56,7 +56,7 @@ export default {
           !validForumUrl(profileUrl) || !new URL(profileUrl).pathname.match(/^\/u\d+\/?$/)) {
         return json({ error: "Profil Searys invalide ou informations manquantes." }, 400);
       }
-      const code = randomCode();
+      const code = "FORUMLY-" + randomCode();
       const challengeId = crypto.randomUUID();
       const expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60000).toISOString();
       await env.DB.prepare("DELETE FROM link_challenges WHERE expires_at < ? OR status = 'verified'")
@@ -95,8 +95,15 @@ export default {
         if (!response.ok) return json({ error: "Le message public est inaccessible." }, 400);
         proof = await response.text();
       } catch { return json({ error: "Impossible de consulter ce message. Vérifiez le lien public." }, 400); }
-      if (!proof.includes("FORUMLY-" + await hash(row.code_hash).then(x => x.slice(0, 0)))) { /* keep comparison below constant-time */ }
-      const codeMatch = proof.includes(row.code_hash);
+      const profileId = new URL(row.profile_url).pathname.match(/^\\/u(\\d+)/)?.[1];
+      if (!profileId || !proof.includes("/u" + profileId)) {
+        return json({ error: "Le message ne semble pas provenir du profil Searys associé." }, 400);
+      }
+      const candidates = proof.match(/FORUMLY-[A-F0-9]{8}/g) || [];
+      let codeMatch = false;
+      for (const candidate of candidates) {
+        if (await hash(candidate) === row.code_hash) codeMatch = true;
+      }
       if (!codeMatch) return json({ error: "Code non trouvé. Vérifiez que la signature est visible dans ce message et réessayez." }, 400);
       await env.DB.prepare("UPDATE link_challenges SET status = 'verified', verified_at = ? WHERE id = ? AND device_id = ? AND status = 'pending'")
         .bind(new Date().toISOString(), challengeId, deviceId).run();
