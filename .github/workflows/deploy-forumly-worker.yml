@@ -19,6 +19,6 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: f4e31fcba8c5d685cc2660a63d8e4d4f
           workingDirectory: "forumly/backend"
           command: deploy
