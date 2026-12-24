@@ -53,7 +53,7 @@ export default {
       const { deviceId, characterId, profileUrl } = body || {};
       if (typeof deviceId !== "string" || deviceId.length < 20 || deviceId.length > 100 ||
           typeof characterId !== "string" || characterId.length > 100 ||
-          !validForumUrl(profileUrl) || !new URL(profileUrl).pathname.match(/^\/u\d+\/?$/)) {
+          !validForumUrl(profileUrl) || new URL(profileUrl).pathname !== "/u8") {
         return json({ error: "Profil Searys invalide ou informations manquantes." }, 400);
       }
       const code = "FORUMLY-" + randomCode();
