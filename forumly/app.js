@@ -1,56 +1,34 @@
-const navButtons=[...document.querySelectorAll('[data-view]')];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const labels={dashboard:'Tableau de bord',characters:'Mes personnages',rps:'Mes RP',timeline:'Chronologies',codes:'Mes codes',staff:'Gestion du forum',notes:'Notes du staff'};
-function showView(name){document.querySelectorAll('.page').forEach(p=>p.hidden=true);document.getElementById('view-'+name).hidden=false;navButtons.forEach(b=>b.classList.toggle('active',b.dataset.view===name));document.getElementById('crumb-current').textContent=labels[name]||name;history.replaceState(null,'','#'+name)}
-navButtons.forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
-const dialog=document.getElementById('rp-dialog');
-document.querySelectorAll('[data-add-rp]').forEach(b=>b.addEventListener('click',()=>dialog.showModal()));
-const storageKey='forumly-demo-rps';
-let rps=[];try{rps=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){}
-function renderRps(){const list=document.getElementById('all-rps');const recent=document.getElementById('recent-rps');const markup=rps.map(r=>row(r)).join('');if(list)list.innerHTML=markup||'<p class="muted">Aucun RP ajouté pour le moment.</p>';if(rps.length&&recent)recent.insertAdjacentHTML('afterbegin',markup);document.getElementById('stat-active').textContent=4+rps.filter(r=>r.status==='En cours').length;document.getElementById('stat-done').textContent=12+rps.filter(r=>r.status==='Terminé').length}
-function row(r){const cls=r.status==='Terminé'?'completed':r.status==='En attente'?'waiting':'ongoing';return '<article class="rp-row"><div class="rp-symbol rose">✦</div><div class="rp-info"><b>'+escapeHtml(r.title)+'</b><small>'+escapeHtml(r.character)+(r.place?' · '+escapeHtml(r.place):'')+'</small></div><span class="status '+cls+'">'+escapeHtml(r.status)+'</span></article>'}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('rp-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);rps.unshift({title:f.get('title'),character:f.get('character'),place:f.get('place'),status:f.get('status')});localStorage.setItem(storageKey,JSON.stringify(rps));renderRps();renderCharacters();dialog.close();e.currentTarget.reset();showView('rps')});
-
-const characterStorageKey='forumly-demo-characters';
-const defaultCharacters=[
-{id:'searys',name:'Searys Belaerys',house:'Maison Belaerys',faction:'Violets',status:'Actif',description:''},
-{id:'alyse',name:'Alyse Mallister',house:'Maison Mallister',faction:'Rouges',status:'Actif',description:''},
-{id:'dorian',name:'Dorian',house:'Maison Tully',faction:'Conflans',status:'Actif',description:''}
-];
-let characters=[];
-try{const saved=localStorage.getItem(characterStorageKey);characters=saved?JSON.parse(saved):defaultCharacters;if(!saved)localStorage.setItem(characterStorageKey,JSON.stringify(characters))}catch(e){characters=defaultCharacters}
-const characterDialog=document.getElementById('character-dialog');
-const characterForm=document.getElementById('character-form');
-function saveCharacters(){localStorage.setItem(characterStorageKey,JSON.stringify(characters));renderCharacters()}
-function characterCard(c){return '<div class="character"><div class="portrait">'+escapeHtml(String(c.name||'?').trim().charAt(0).toUpperCase())+'</div><div class="character-details"><b>'+escapeHtml(c.name)+'</b><small>'+escapeHtml([c.house,c.faction].filter(Boolean).join(' · '))+'</small><small class="character-description">'+escapeHtml(c.status)+(c.description?' · '+escapeHtml(c.description):'')+'</small></div><div class="character-actions"><button class="edit-character" data-edit-character="'+escapeHtml(c.id)+'">Modifier</button></div></div>'}
-function renderCharacters(){
- const markup=characters.map(characterCard).join('')||'<p class="muted">Aucun personnage pour le moment. Ajoutez votre premier personnage.</p>';
- document.getElementById('all-characters').innerHTML=markup;
- document.getElementById('dashboard-characters').innerHTML=characters.slice(0,3).map(characterCard).join('')||'<p class="muted">Aucun personnage ajouté.</p>';
- document.getElementById('stat-characters').textContent=characters.length;
- document.querySelectorAll('[data-edit-character]').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.editCharacter)));
-}
-function openCharacter(id){
- characterForm.reset();const c=characters.find(x=>x.id===id);
- characterForm.elements.id.value=c?c.id:'';characterForm.elements.name.value=c?c.name:'';
- characterForm.elements.house.value=c?c.house:'';characterForm.elements.faction.value=c?c.faction:'';
- characterForm.elements.status.value=c?c.status:'Actif';characterForm.elements.description.value=c?c.description||'':'';
- document.getElementById('character-dialog-title').textContent=c?'Modifier le personnage':'Nouveau personnage';
- document.getElementById('delete-character').hidden=!c;characterDialog.showModal();
-}
-document.getElementById('add-character').addEventListener('click',()=>openCharacter());
-document.getElementById('delete-character').addEventListener('click',()=>{
- const id=characterForm.elements.id.value;if(!id||!confirm('Supprimer ce personnage ?'))return;
- characters=characters.filter(c=>c.id!==id);saveCharacters();characterDialog.close();
-});
-characterForm.addEventListener('submit',e=>{
- e.preventDefault();const f=new FormData(characterForm);const id=f.get('id')||'char-'+Date.now();
- const item={id,name:f.get('name').trim(),house:f.get('house').trim(),faction:f.get('faction').trim(),status:f.get('status'),description:f.get('description').trim()};
- const index=characters.findIndex(c=>c.id===id);if(index>=0)characters[index]=item;else characters.push(item);
- saveCharacters();characterDialog.close();characterForm.reset();
-});
-document.getElementById('add-code').addEventListener('click',()=>alert('La bibliothèque de codes sera ajoutée dans une prochaine étape.'));
-document.getElementById('add-note').addEventListener('click',()=>alert('Les notes partagées seront ajoutées avec la partie serveur.'));
-
-if(location.hash&&labels[location.hash.slice(1)])showView(location.hash.slice(1));renderRps();
+function showView(n){$$('.page').forEach(p=>p.hidden=true);$('#view-'+n).hidden=false;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===n));$('#crumb-current').textContent=labels[n];history.replaceState(null,'','#'+n)}
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function read(k,d=[]){try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}}function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function closeOnCancel(form,dlg){form.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='cancel'){e.preventDefault();dlg.close()}});form.querySelectorAll('[value="cancel"]').forEach(b=>b.addEventListener('click',()=>dlg.close()))}
+const rpKey='forumly-demo-rps';let rps=read(rpKey);const rpDlg=$('#rp-dialog'),rpForm=$('#rp-form');closeOnCancel(rpForm,rpDlg);
+$$('[data-add-rp]').forEach(b=>b.addEventListener('click',()=>{rpForm.reset();rpForm.dataset.edit='';rpDlg.showModal()}));
+function rpRow(r,i){const cl=r.status==='Terminé'?'completed':r.status==='En attente'?'waiting':'ongoing';return '<article class="rp-row"><div class="rp-info"><b>'+esc(r.title)+'</b><small>'+esc(r.character)+' · '+esc(r.place||'')+'</small></div><span class="status '+cl+'">'+esc(r.status)+'</span><button class="edit-character" data-rp-edit="'+i+'">Modifier</button></article>'}
+function renderRps(){$('#all-rps').innerHTML=rps.map(rpRow).join('')||'<p class="muted">Aucun RP enregistré.</p>';$('#recent-rps').innerHTML=rps.slice(0,4).map(rpRow).join('')||'<p class="muted">Aucun RP enregistré.</p>';$('#stat-active').textContent=4+rps.filter(r=>r.status==='En cours').length;$('#stat-done').textContent=12+rps.filter(r=>r.status==='Terminé').length;$('#stat-late').textContent=2+rps.filter(r=>r.status==='En attente').length;$$('[data-rp-edit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rpEdit,r=rps[i];rpForm.elements.title.value=r.title;rpForm.elements.character.value=r.character;rpForm.elements.place.value=r.place||'';rpForm.elements.status.value=r.status;rpForm.dataset.edit=i;rpDlg.showModal()})}
+rpForm.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const f=new FormData(rpForm),item={title:f.get('title'),character:f.get('character'),place:f.get('place'),status:f.get('status')};if(rpForm.dataset.edit!=='')rps[+rpForm.dataset.edit]=item;else rps.unshift(item);save(rpKey,rps);renderRps();rpDlg.close();rpForm.reset();rpForm.dataset.edit='';showView('rps')});
+const charKey='forumly-demo-characters',defaults=[{id:'searys',name:'Searys Belaerys',house:'Maison Belaerys',faction:'Violets',status:'Actif',description:''},{id:'alyse',name:'Alyse Mallister',house:'Maison Mallister',faction:'Rouges',status:'Actif',description:''},{id:'dorian',name:'Dorian',house:'Maison Tully',faction:'Conflans',status:'Actif',description:''}];let chars=read(charKey,defaults);if(!localStorage.getItem(charKey))save(charKey,chars);const chDlg=$('#character-dialog'),chForm=$('#character-form');closeOnCancel(chForm,chDlg);
+function card(c){return '<div class="character"><div class="portrait">'+esc(c.name[0])+'</div><div class="character-details"><b>'+esc(c.name)+'</b><small>'+esc(c.house)+' · '+esc(c.faction)+'</small><small>'+esc(c.status)+' '+esc(c.description)+'</small></div><button class="edit-character" data-char-edit="'+esc(c.id)+'">Modifier</button></div>'}
+function renderChars(){$('#all-characters').innerHTML=chars.map(card).join('')||'<p class="muted">Aucun personnage.</p>';$('#dashboard-characters').innerHTML=chars.slice(0,3).map(card).join('');$('#stat-characters').textContent=chars.length;$$('[data-char-edit]').forEach(b=>b.onclick=()=>openChar(b.dataset.charEdit))}
+function openChar(id){chForm.reset();const c=chars.find(x=>x.id===id);chForm.elements.id.value=c?.id||'';['name','house','faction','status','description'].forEach(k=>chForm.elements[k].value=c?.[k]|| (k==='status'?'Actif':''));$('#delete-character').hidden=!c;$('#character-dialog-title').textContent=c?'Modifier le personnage':'Nouveau personnage';chDlg.showModal()}
+$('#add-character').onclick=()=>openChar();$('#delete-character').onclick=()=>{const id=chForm.elements.id.value;if(id&&confirm('Supprimer ce personnage ?')){chars=chars.filter(c=>c.id!==id);save(charKey,chars);renderChars();chDlg.close()}};
+chForm.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const f=new FormData(chForm),id=f.get('id')||'char-'+Date.now(),c={id,name:f.get('name').trim(),house:f.get('house'),faction:f.get('faction'),status:f.get('status'),description:f.get('description')};const i=chars.findIndex(x=>x.id===id);if(i<0)chars.push(c);else chars[i]=c;save(charKey,chars);renderChars();chDlg.close()});
+function collection(key){return read(key)}function recordForm(form,dlg,items,key,render,fields){closeOnCancel(form,dlg);form.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();const f=new FormData(form),id=f.get('id')||'record-'+Date.now(),obj={id};fields.forEach(k=>obj[k]=f.get(k));const i=items.findIndex(x=>x.id===id);if(i<0)items.unshift(obj);else items[i]=obj;save(key,items);render();dlg.close();form.reset()})}
+let timeline=collection('forumly-demo-timeline'),tlDlg=$('#timeline-dialog'),tlForm=$('#timeline-form');
+function renderTimeline(){$('#timeline-list').innerHTML=timeline.map(t=>'<article class="record"><div><b>'+esc(t.title)+'</b><small>'+esc(t.date)+' · '+esc(t.character)+'</small><p>'+esc(t.details)+'</p></div><button class="edit-character" data-tl-edit="'+esc(t.id)+'">Modifier</button></article>').join('')||'<p class="muted">Aucun événement. Ajoutez-en un.</p>';$$('[data-tl-edit]').forEach(b=>b.onclick=()=>{const t=timeline.find(x=>x.id===b.dataset.tlEdit);['id','character','date','title','details'].forEach(k=>tlForm.elements[k].value=t[k]||'');$('#delete-timeline').hidden=false;tlDlg.showModal()})}
+$('#add-timeline').onclick=()=>{tlForm.reset();tlForm.elements.id.value='';$('#delete-timeline').hidden=true;tlDlg.showModal()};
+recordForm(tlForm,tlDlg,timeline,'forumly-demo-timeline',renderTimeline,['character','date','title','details']);
+$('#delete-timeline').onclick=()=>{const id=tlForm.elements.id.value;if(id&&confirm('Supprimer cet événement ?')){timeline=timeline.filter(x=>x.id!==id);save('forumly-demo-timeline',timeline);renderTimeline();tlDlg.close()}};
+let codes=collection('forumly-demo-codes'),coDlg=$('#code-dialog'),coForm=$('#code-form');
+function renderCodes(){$('#code-list').innerHTML=codes.map(c=>'<article class="record"><div><b>'+esc(c.title)+'</b><small>'+esc(c.category)+'</small><pre>'+esc(c.content)+'</pre></div><button class="edit-character" data-co-edit="'+esc(c.id)+'">Modifier</button></article>').join('')||'<p class="muted">Aucun code. Ajoutez votre premier code.</p>';$$('[data-co-edit]').forEach(b=>b.onclick=()=>{const c=codes.find(x=>x.id===b.dataset.coEdit);['id','title','category','content'].forEach(k=>coForm.elements[k].value=c[k]||'');$('#delete-code').hidden=false;coDlg.showModal()})}
+$('#add-code').onclick=()=>{coForm.reset();coForm.elements.id.value='';$('#delete-code').hidden=true;coDlg.showModal()};recordForm(coForm,coDlg,codes,'forumly-demo-codes',renderCodes,['title','category','content']);
+$('#delete-code').onclick=()=>{const id=coForm.elements.id.value;if(id&&confirm('Supprimer ce code ?')){codes=codes.filter(x=>x.id!==id);save('forumly-demo-codes',codes);renderCodes();coDlg.close()}};
+let notes=collection('forumly-demo-notes'),noDlg=$('#note-dialog'),noForm=$('#note-form');
+function renderNotes(){$('#note-list').innerHTML=notes.map(n=>'<article class="record"><div><b>'+esc(n.title)+'</b><p>'+esc(n.content)+'</p></div><button class="edit-character" data-no-edit="'+esc(n.id)+'">Modifier</button></article>').join('')||'<p class="muted">Aucune note. Ajoutez-en une.</p>';$$('[data-no-edit]').forEach(b=>b.onclick=()=>{const n=notes.find(x=>x.id===b.dataset.noEdit);['id','title','content'].forEach(k=>noForm.elements[k].value=n[k]||'');$('#delete-note').hidden=false;noDlg.showModal()})}
+$('#add-note').onclick=()=>{noForm.reset();noForm.elements.id.value='';$('#delete-note').hidden=true;noDlg.showModal()};recordForm(noForm,noDlg,notes,'forumly-demo-notes',renderNotes,['title','content']);
+$('#delete-note').onclick=()=>{const id=noForm.elements.id.value;if(id&&confirm('Supprimer cette note ?')){notes=notes.filter(x=>x.id!==id);save('forumly-demo-notes',notes);renderNotes();noDlg.close()}};
+$('#notifications').onclick=()=>alert('Aucune nouvelle notification.');$('#account-options').onclick=()=>alert('Les paramètres du compte arriveront avec les comptes utilisateurs.');
+if(location.hash&&labels[location.hash.slice(1)])showView(location.hash.slice(1));renderChars();renderRps();renderTimeline();renderCodes();renderNotes();
