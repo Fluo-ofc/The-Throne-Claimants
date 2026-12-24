@@ -33,7 +33,7 @@
   // Change uniquement l'ordre des identifiants ci-dessous.
   // Le premier gagne, le dernier termine quatrième.
   // Identifiants : rudolph, comete, tonnerre, eclair.
-  const classementManuel = ["comete", "eclair", "tonnerre", "rudolph"];
+  const classementManuel = ["eclair", "tonnerre", "rudolph", "comete"];
 
   const lanesById = new Map(lanes.map(lane => [lane.dataset.runner, lane]));
   const validRanking =
