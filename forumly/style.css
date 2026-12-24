@@ -12,3 +12,6 @@
 dialog form{padding:24px}.dropped{background:#f3eeee;color:#9a6b6b}
 
 .account-link-panel{margin-top:20px}.account-link-character{border-top:1px solid #f1f0f5;border-bottom:1px solid #f1f0f5;padding:13px 0;margin:12px 0 18px}.account-link-character a{color:#7166a7}.link-code{display:inline-block;margin:10px 0;padding:13px 18px;border:1px dashed #c9c2e4;border-radius:9px;background:#f7f5fc;color:#4d438c;font:700 20px 'DM Sans';letter-spacing:2px}.account-link-panel [hidden]{display:none!important}.account-link-panel button:disabled{opacity:.55;cursor:wait}.account-link-panel .dialog-actions{justify-content:flex-start}
+
+/* Actions visibles sur chaque fiche personnage */
+.character-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}.character-actions .edit-character{white-space:nowrap}.character-delete{color:#9a626b;border-color:#f0dfe2}.character-delete:hover{background:#fbf1f2}@media(max-width:520px){.character{flex-wrap:wrap}.character-details{flex-basis:calc(100% - 55px)}.character-actions{width:100%;margin-left:47px}.character-actions button{flex:1}}
