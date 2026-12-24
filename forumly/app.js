@@ -41,7 +41,7 @@ const renderChars=()=>{
  $('#stat-characters').textContent=chars.length;$('#nav-character-count').textContent=chars.length;syncCharacterOptions();
 };
 const renderRps=()=>{
- const row=(r,i)=>'<article class="rp-row"><div class="rp-info"><b>'+ (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>':esc(r.title))+'</b><small>'+esc(characterName(r.character))+' · '+esc(r.place||'Lieu non précisé')+(r.date?' · '+esc(r.date):'')+'</small><small>'+esc(r.partner||'Partenaire non précisé')+'</small></div><span class="status '+(r.status==='Terminé'?'completed':r.status==='En attente'?'waiting':'ongoing')+'">'+esc(r.status)+'</span><button type="button" class="edit-character" data-rp-edit="'+i+'">Modifier</button></article>';
+ const row=(r,i)=>'<article class="rp-row"><div class="rp-info"><b>'+ (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>':esc(r.title))+'</b><small>'+esc(characterName(r.character))+' · '+esc(r.place||'Lieu non précisé')+(r.date?' · '+esc(r.date):'')+'</small><small>'+esc(r.partner||'Partenaire non précisé')+' · À '+esc(r.turn||'Moi')+' de répondre</small></div><span class="status '+(r.status==='Terminé'?'completed':r.status==='En attente'?'waiting':'ongoing')+'">'+esc(r.status)+'</span><button type="button" class="edit-character" data-rp-edit="'+i+'">Modifier</button></article>';
  $('#all-rps').innerHTML=rps.map(row).join('')||'<div class="empty-state"><span>▤</span><h2>Vous n’avez pas encore de sujet</h2><p>Créez votre premier sujet pour commencer à suivre votre activité RP.</p><button type="button" class="primary" data-add-rp>＋ Créer mon premier sujet</button></div>';
  $('#recent-rps').innerHTML=rps.slice(0,4).map((r)=>row(r,rps.indexOf(r))).join('')||'<p class="muted">Aucun sujet enregistré pour le moment.</p>';
  $('#stat-active').textContent=rps.filter(r=>r.status==='En cours').length;
@@ -53,7 +53,7 @@ const addRp=()=>{resetRp();open('rp-dialog')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-add-rp]'))addRp()});
 rpForm.addEventListener('submit',e=>{
  e.preventDefault();const f=new FormData(rpForm);
- const item={title:String(f.get('title')||'').trim(),character:String(f.get('character')||''),partner:String(f.get('partner')||'').trim(),place:String(f.get('place')||'').trim(),date:String(f.get('date')||'').trim(),url:String(f.get('url')||'').trim(),status:String(f.get('status')||'En cours')};
+ const item={title:String(f.get('title')||'').trim(),character:String(f.get('character')||''),partner:String(f.get('partner')||'').trim(),place:String(f.get('place')||'').trim(),date:String(f.get('date')||'').trim(),url:String(f.get('url')||'').trim(),turn:String(f.get('turn')||'Moi'),status:String(f.get('status')||'En cours')};
  if(!item.title||!item.character){rpForm.reportValidity();return}
  const idx=rpForm.dataset.edit;
  if(idx!==undefined)rps[Number(idx)]=item;else rps.unshift(item);
@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-rp-edit]');if(!b)return;
  const r=rps[Number(b.dataset.rpEdit)];if(!r)return;
  syncCharacterOptions(r.character);
- ['title','character','partner','place','date','url','status'].forEach(k=>rpForm.elements[k].value=r[k]||'');
+ ['title','character','partner','place','date','url','turn','status'].forEach(k=>rpForm.elements[k].value=r[k]||'');
  rpForm.dataset.edit=b.dataset.rpEdit;rpForm.querySelector('h2').textContent='Modifier un sujet';
  open('rp-dialog');
 });
