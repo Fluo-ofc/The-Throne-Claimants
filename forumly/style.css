@@ -10,3 +10,5 @@
 [hidden]{display:none!important}.character-photo{width:42px;height:42px;flex-shrink:0;object-fit:cover;border-radius:50%;background:#eeeaf8}.character-description{max-width:460px;white-space:normal;overflow-wrap:anywhere}#character-form{padding:24px}
 
 dialog form{padding:24px}.dropped{background:#f3eeee;color:#9a6b6b}
+
+.account-link-panel{margin-top:20px}.account-link-character{border-top:1px solid #f1f0f5;border-bottom:1px solid #f1f0f5;padding:13px 0;margin:12px 0 18px}.account-link-character a{color:#7166a7}.link-code{display:inline-block;margin:10px 0;padding:13px 18px;border:1px dashed #c9c2e4;border-radius:9px;background:#f7f5fc;color:#4d438c;font:700 20px 'DM Sans';letter-spacing:2px}.account-link-panel [hidden]{display:none!important}.account-link-panel button:disabled{opacity:.55;cursor:wait}.account-link-panel .dialog-actions{justify-content:flex-start}
