@@ -16,9 +16,6 @@ $('#account-options').addEventListener('click',()=>alert('Les paramètres du com
 
 const charKey='forumly-demo-characters';
 let chars=read(charKey,[]);
-// Retire uniquement les personnages de démonstration injectés par l'ancienne version.
-const demoIds=new Set(['searys','alyse','dorian']);
-if(chars.some(c=>demoIds.has(c.id))){chars=chars.filter(c=>!demoIds.has(c.id));save(charKey,chars);}
 const rpKey='forumly-demo-rps';let rps=read(rpKey,[]);
 const rpForm=$('#rp-form'),chForm=$('#character-form');
 const syncCharacterOptions=selected=>{
