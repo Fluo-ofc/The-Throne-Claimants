@@ -18,6 +18,8 @@ const charKey='forumly-demo-characters';
 let chars=read(charKey,[]);
 const rpKey='forumly-demo-rps';let rps=read(rpKey,[]);
 const rpForm=$('#rp-form'),chForm=$('#character-form');
+const forumForm=$('#forum-settings-form');
+if(forumForm){const cfg=read('forumly-forum-settings',{});forumForm.elements.forumName.value=cfg.name||'';forumForm.elements.forumUrl.value=cfg.url||'';forumForm.addEventListener('submit',e=>{e.preventDefault();const name=forumForm.elements.forumName.value.trim(),url=forumForm.elements.forumUrl.value.trim();if(url&&!/^https?:\\/\\//i.test(url)){forumForm.elements.forumUrl.setCustomValidity('Indiquez une adresse complète commençant par https://');forumForm.reportValidity();return;}forumForm.elements.forumUrl.setCustomValidity('');save('forumly-forum-settings',{name,url});$('#forum-settings-message').textContent='Adresse enregistrée dans ce navigateur. La connexion et la lecture automatique des messages restent à mettre en place.';});}
 const syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
  select.innerHTML='<option value="">Choisir un personnage</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
@@ -27,7 +29,7 @@ const characterName=id=>chars.find(c=>c.id===id)?.name||id||'Personnage supprim�
 const card=c=>{
  const portrait=c.image?'<img class="character-photo" src="'+esc(c.image)+'" alt="">':'<div class="portrait">'+esc((c.name||'?')[0])+'</div>';
  const count=rps.filter(r=>r.character===c.id||r.character===c.name).length;
- return '<div class="character">'+portrait+'<div class="character-details"><b>'+esc(c.name)+'</b><small>'+esc(c.actor||'Acteur non renseigné')+(c.profession?' · '+esc(c.profession):'')+'</small><small class="character-description">'+esc(c.info||'Aucune information complémentaire')+'</small><small>'+count+' sujet(s) associé(s)</small></div><button type="button" class="edit-character" data-char-edit="'+esc(c.id)+'">Modifier</button></div>';
+ return '<div class="character">'+portrait+'<div class="character-details"><b>'+esc(c.name)+'</b><small>'+esc(c.actor||'Acteur non renseigné')+(c.profession?' · '+esc(c.profession):'')+'</small><small class="character-description">'+esc(c.info||'Aucune information complémentaire')+'</small><small>'+count+' sujet(s) associé(s)'+(c.forumUsername?' · Forum : '+esc(c.forumUsername):'')+'</small></div><button type="button" class="edit-character" data-char-edit="'+esc(c.id)+'">Modifier</button></div>';
 };
 const renderChars=()=>{
  $('#all-characters').innerHTML=chars.map(card).join('')||'<p class="muted">Aucun personnage. Ajoutez votre premier personnage.</p>';
@@ -64,7 +66,7 @@ document.addEventListener('click',e=>{
 
 const openChar=id=>{
  chForm.reset();const c=chars.find(x=>x.id===id);chForm.elements.id.value=c?.id||'';
- ['name','actor','profession','image','info'].forEach(k=>chForm.elements[k].value=c?.[k]||'');
+ ['name','actor','profession','image','info','profileUrl','forumUsername'].forEach(k=>chForm.elements[k].value=c?.[k]||'');
  $('#delete-character').hidden=!c;$('#character-dialog-title').textContent=c?'Modifier le personnage':'Nouveau personnage';open('character-dialog');
 };
 $('#add-character').addEventListener('click',()=>openChar());
@@ -75,7 +77,7 @@ $('#delete-character').addEventListener('click',()=>{
 });
 chForm.addEventListener('submit',e=>{
  e.preventDefault();const f=new FormData(chForm),id=f.get('id')||'char-'+Date.now();
- const item={id,name:String(f.get('name')||'').trim(),actor:f.get('actor'),profession:f.get('profession'),image:f.get('image'),info:f.get('info'),status:'Actif'};
+ const item={id,name:String(f.get('name')||'').trim(),actor:f.get('actor'),profession:f.get('profession'),image:f.get('image'),info:f.get('info'),profileUrl:String(f.get('profileUrl')||'').trim(),forumUsername:String(f.get('forumUsername')||'').trim(),status:'Actif'};
  if(!item.name){chForm.reportValidity();return}const i=chars.findIndex(c=>c.id===id);if(i<0)chars.push(item);else chars[i]=item;
  save(charKey,chars);renderChars();renderRps();close('character-dialog');
 });
