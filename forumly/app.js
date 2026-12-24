@@ -24,7 +24,70 @@ const rpKey='forumly-demo-rps';let rps=read(rpKey,[]);
 const rpForm=$('#rp-form'),chForm=$('#character-form');
 const forumForm=$('#forum-settings-form');
 if(forumForm){const cfg=read('forumly-forum-settings',{});forumForm.elements.forumName.value=cfg.name||'The Throne Claimants';forumForm.elements.forumUrl.value=cfg.url||'https://the-throne-claimants.forumactif.com/';if(!cfg.url)save('forumly-forum-settings',{name:'The Throne Claimants',url:'https://the-throne-claimants.forumactif.com/'});forumForm.addEventListener('submit',e=>{e.preventDefault();const name=forumForm.elements.forumName.value.trim(),url=forumForm.elements.forumUrl.value.trim();if(url&&!(url.startsWith('https://')||url.startsWith('http://'))){forumForm.elements.forumUrl.setCustomValidity('Indiquez une adresse complète commençant par https://');forumForm.reportValidity();return;}forumForm.elements.forumUrl.setCustomValidity('');save('forumly-forum-settings',{name,url});$('#forum-settings-message').textContent='Adresse enregistrée dans ce navigateur. La connexion et la lecture automatique des messages restent à mettre en place.';});}
-const syncCharacterOptions=selected=>{
+
+// Liaison du profil Forumactif Searys. Le service Worker doit être déployé avant utilisation.
+const linkApiInput=$('#forumly-api-url');
+const linkStatus=$('#searys-link-status');
+const linkMessage=$('#searys-link-message');
+const linkChallenge=$('#searys-link-challenge');
+const linkFeedback=$('#searys-link-feedback');
+const linkApiKey='forumly-link-api-url';
+const linkChallengeKey='forumly-searys-challenge';
+let linkDeviceId=localStorage.getItem('forumly-device-id');
+if(!linkDeviceId){linkDeviceId=crypto.randomUUID();localStorage.setItem('forumly-device-id',linkDeviceId);}
+if(linkApiInput){
+ const savedApi=localStorage.getItem(linkApiKey)||'';
+ linkApiInput.value=savedApi;
+ const savedChallenge=read(linkChallengeKey,null);
+ if(savedChallenge&&savedChallenge.code&&savedChallenge.challengeId){
+  $('#searys-link-code').textContent=savedChallenge.code;
+  linkChallenge.hidden=false;
+ }
+ if(localStorage.getItem('forumly-searys-linked')==='true'){
+  linkStatus.textContent='Profil vérifié';linkStatus.className='status completed';
+  linkMessage.textContent='Le profil Searys a été vérifié sur ce navigateur.';
+ }
+ $('#start-searys-link').addEventListener('click',async()=>{
+  const api=linkApiInput.value.trim().replace(/\/$/,'');
+  if(!api){linkFeedback.textContent='Indiquez d’abord l’adresse de votre service Cloudflare.';return;}
+  try{new URL(api)}catch{linkFeedback.textContent='Adresse du service invalide.';return;}
+  localStorage.setItem(linkApiKey,api);
+  const button=$('#start-searys-link');button.disabled=true;linkFeedback.textContent='Création du code…';
+  try{
+   const response=await fetch(api+'/api/link/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId:linkDeviceId,characterId:'searys',profileUrl:'https://the-throne-claimants.forumactif.com/u8'})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'Impossible de créer le code.');
+   save(linkChallengeKey,{challengeId:data.challengeId,code:data.code,expiresAt:data.expiresAt});
+   $('#searys-link-code').textContent=data.code;linkChallenge.hidden=false;
+   linkFeedback.textContent='Code créé. Il expire dans 20 minutes.';
+  }catch(error){linkFeedback.textContent=error.message||'Connexion impossible. Vérifiez le déploiement du service.';}
+  finally{button.disabled=false;}
+ });
+ $('#copy-searys-code').addEventListener('click',async()=>{
+  const current=read(linkChallengeKey,null);if(!current)return;
+  try{await navigator.clipboard.writeText(current.code);linkFeedback.textContent='Code copié.';}
+  catch{linkFeedback.textContent='Copiez le code affiché manuellement.';}
+ });
+ $('#verify-searys-link').addEventListener('click',async()=>{
+  const api=linkApiInput.value.trim().replace(/\/$/,'');
+  const current=read(linkChallengeKey,null);
+  const proofUrl=$('#searys-proof-url').value.trim();
+  if(!current){linkFeedback.textContent='Créez d’abord un code.';return;}
+  if(!proofUrl){linkFeedback.textContent='Collez le lien du message public contenant votre signature.';return;}
+  const button=$('#verify-searys-link');button.disabled=true;linkFeedback.textContent='Vérification en cours…';
+  try{
+   const response=await fetch(api+'/api/link/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({challengeId:current.challengeId,deviceId:linkDeviceId,proofUrl})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'Vérification refusée.');
+   localStorage.setItem('forumly-searys-linked','true');localStorage.removeItem(linkChallengeKey);
+   linkChallenge.hidden=true;linkStatus.textContent='Profil vérifié';linkStatus.className='status completed';
+   linkMessage.textContent='Le profil Searys a été vérifié sur ce navigateur.';
+   linkFeedback.textContent='Compte Searys vérifié.';
+  }catch(error){linkFeedback.textContent=error.message||'La vérification a échoué.';}
+  finally{button.disabled=false;}
+ });
+}
+\nconst syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
  select.innerHTML='<option value="">Choisir un personnage</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  if(selected)select.value=selected;
