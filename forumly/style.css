@@ -8,3 +8,5 @@
 .record{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 2px;border-top:1px solid #f1f0f5}.record>div{min-width:0;flex:1}.record b{font-size:12px}.record small{display:block;color:#9292a3;font-size:10px;margin-top:5px}.record p{font-size:11px;color:#77788e;white-space:pre-wrap}.record pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;background:#f8f7fb;padding:10px;border-radius:8px;font-size:10px}.character-details{flex:1;min-width:0}.edit-character{border:1px solid #e8e5f0;background:#fff;color:#65599d;border-radius:7px;padding:7px 10px;font:600 10px 'DM Sans';cursor:pointer}.staff-tool{cursor:pointer;text-align:left}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.dialog-actions button:first-child{margin-right:auto}
 
 [hidden]{display:none!important}.character-photo{width:42px;height:42px;flex-shrink:0;object-fit:cover;border-radius:50%;background:#eeeaf8}.character-description{max-width:460px;white-space:normal;overflow-wrap:anywhere}#character-form{padding:24px}
+
+dialog form{padding:24px}.dropped{background:#f3eeee;color:#9a6b6b}
