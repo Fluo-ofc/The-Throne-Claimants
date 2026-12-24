@@ -1,0 +1,8 @@
+name = "forumly-ttc-link"
+main = "worker.js"
+compatibility_date = "2026-12-24"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "forumly-ttc-link"
+database_id = "A_REMPLACER_PAR_ID_D1"
