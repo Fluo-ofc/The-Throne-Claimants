@@ -70,7 +70,7 @@
   }
 
   results.forEach(item => {
-    item.lane.style.setProperty("--run-duration", item.duration.toFixed(2) + "s");
+    item.runner.style.setProperty("--run-duration", item.duration.toFixed(2) + "s");
   });
 
   const winner = results[0];
@@ -81,7 +81,7 @@
     results.forEach(item => {
       const track = item.lane.querySelector(".track");
       const distance = Math.max(0, track.clientWidth - item.runner.getBoundingClientRect().width);
-      item.lane.style.setProperty("--run-distance", distance + "px");
+      item.runner.style.setProperty("--run-distance", distance + "px");
     });
   }
 
