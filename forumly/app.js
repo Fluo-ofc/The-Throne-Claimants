@@ -16,10 +16,14 @@ $('#account-options').addEventListener('click',()=>alert('Les paramètres du com
 
 const charKey='forumly-demo-characters';
 let chars=read(charKey,[]);
+const profileDefaults=[{match:/dorian/i,url:'https://the-throne-claimants.forumactif.com/u39',username:'Dorian'},{match:/searys/i,url:'https://the-throne-claimants.forumactif.com/u8',username:'Searys'}];
+let profileMigration=false;
+chars=chars.map(c=>{const found=profileDefaults.find(p=>p.match.test(c.name||''));if(found&&!c.profileUrl){profileMigration=true;return {...c,profileUrl:found.url,forumUsername:c.forumUsername||found.username};}return c;});
+if(profileMigration)save(charKey,chars);
 const rpKey='forumly-demo-rps';let rps=read(rpKey,[]);
 const rpForm=$('#rp-form'),chForm=$('#character-form');
 const forumForm=$('#forum-settings-form');
-if(forumForm){const cfg=read('forumly-forum-settings',{});forumForm.elements.forumName.value=cfg.name||'';forumForm.elements.forumUrl.value=cfg.url||'';forumForm.addEventListener('submit',e=>{e.preventDefault();const name=forumForm.elements.forumName.value.trim(),url=forumForm.elements.forumUrl.value.trim();if(url&&!/^https?:\\/\\//i.test(url)){forumForm.elements.forumUrl.setCustomValidity('Indiquez une adresse complète commençant par https://');forumForm.reportValidity();return;}forumForm.elements.forumUrl.setCustomValidity('');save('forumly-forum-settings',{name,url});$('#forum-settings-message').textContent='Adresse enregistrée dans ce navigateur. La connexion et la lecture automatique des messages restent à mettre en place.';});}
+if(forumForm){const cfg=read('forumly-forum-settings',{});forumForm.elements.forumName.value=cfg.name||'The Throne Claimants';forumForm.elements.forumUrl.value=cfg.url||'https://the-throne-claimants.forumactif.com/';if(!cfg.url)save('forumly-forum-settings',{name:'The Throne Claimants',url:'https://the-throne-claimants.forumactif.com/'});forumForm.addEventListener('submit',e=>{e.preventDefault();const name=forumForm.elements.forumName.value.trim(),url=forumForm.elements.forumUrl.value.trim();if(url&&!(url.startsWith('https://')||url.startsWith('http://'))){forumForm.elements.forumUrl.setCustomValidity('Indiquez une adresse complète commençant par https://');forumForm.reportValidity();return;}forumForm.elements.forumUrl.setCustomValidity('');save('forumly-forum-settings',{name,url});$('#forum-settings-message').textContent='Adresse enregistrée dans ce navigateur. La connexion et la lecture automatique des messages restent à mettre en place.';});}
 const syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
  select.innerHTML='<option value="">Choisir un personnage</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
