@@ -1,49 +1,53 @@
-# Forumly, liaison du compte TTC (prototype)
+# Forumly, liaison du compte TTC
 
-Ce dossier contient le premier backend de liaison pour le personnage Searys.
+Ce dossier contient le backend et l'interface de liaison du profil Searys (TTC, profil u8).
 
-## Ce que fait ce prototype
+## État
 
-- Génère un code temporaire valable 20 minutes.
-- Vérifie que le code apparaît dans une page de message public de TTC.
-- Enregistre la vérification pour le navigateur qui a demandé le code.
-- Refuse les URLs qui ne pointent pas vers the-throne-claimants.forumactif.com.
+- L'interface Forumly contient maintenant le panneau de connexion Searys.
+- Le backend génère un code valable 20 minutes.
+- La preuve est vérifiée à partir d'un message public où la signature Searys apparaît.
+- Le backend accepte uniquement le profil TTC `/u8`.
+- Aucun mot de passe ni cookie Forumactif n'est demandé.
 
-Il ne lit aucun RP privé, ne récupère aucun mot de passe ni cookie et ne fournit pas encore de notifications. Le code confirme uniquement que la personne a pu publier la preuve depuis le compte Forumactif associé.
+La connexion ne sera utilisable qu'après le déploiement Cloudflare et la configuration de son adresse dans le panneau Forumly.
 
-## Déploiement Cloudflare nécessaire
+## Déploiement Cloudflare
 
-1. Créer un compte Cloudflare.
-2. Installer Wrangler : `npm install -g wrangler`.
-3. Dans ce dossier, créer la base : `wrangler d1 create forumly-ttc-link`.
-4. Copier le `database_id` retourné dans `wrangler.toml`.
-5. Initialiser la table : `wrangler d1 execute forumly-ttc-link --remote --file=schema.sql`.
-6. Déployer : `wrangler deploy`.
-7. Copier l'adresse Worker retournée. Elle sera nécessaire pour activer le bouton dans l'interface Forumly.
+À faire depuis le dossier `forumly/backend` sur votre ordinateur.
 
-## Routes
+1. Créez un compte Cloudflare et installez Node.js.
+2. Ouvrez un terminal dans ce dossier.
+3. Installez Wrangler : `npm install -g wrangler`.
+4. Connectez-vous : `wrangler login`.
+5. Créez la base : `wrangler d1 create forumly-ttc-link`.
+6. Copiez le `database_id` retourné dans `wrangler.toml`, à la place de `A_REMPLACER_PAR_ID_D1`.
+7. Créez la table : `wrangler d1 execute forumly-ttc-link --remote --file=schema.sql`.
+8. Déployez : `wrangler deploy`.
+9. Cloudflare affichera une adresse se terminant par `.workers.dev`.
+
+Dans Forumly, ouvrez Gestion du forum, puis Connexion Forumactif. Collez cette adresse dans « Adresse du service de connexion ».
+
+## Connexion de Searys
+
+1. Dans Forumly, cliquez sur « Commencer la connexion ».
+2. Copiez le code généré.
+3. Connectez-vous à TTC avec le compte Searys.
+4. Dans Profil, onglet Signature, ajoutez temporairement le code, par exemple `FORUMLY-1234ABCD`.
+5. Publiez un message dans un sujet public où les signatures sont visibles.
+6. Copiez l'URL de ce message et collez-la dans Forumly.
+7. Cliquez sur « Vérifier le compte Searys ».
+8. Une fois la vérification réussie, retirez le code de votre signature.
+
+Le message doit être accessible aux invités et afficher la signature. Si TTC masque les signatures aux invités, la preuve échouera.
+
+## Routes du service
 
 - `GET /api/health`
-- `POST /api/link/start` avec `deviceId`, `characterId`, `profileUrl`
-- `POST /api/link/verify` avec `challengeId`, `deviceId`, `proofUrl`
-- `GET /api/link/status?challengeId=...&deviceId=...`
+- `POST /api/link/start`
+- `POST /api/link/verify`
+- `GET /api/link/status`
 
-## Étape de vérification Searys
+## Limites
 
-Quand l'interface sera branchée au Worker :
-
-1. Lancer la liaison depuis Forumly.
-2. Copier le code affiché.
-3. Depuis le compte Searys, ajouter temporairement le code dans la signature du profil.
-4. Publier un message dans un sujet public où la signature est affichée.
-5. Copier l'URL de ce message dans Forumly et lancer la vérification.
-6. Retirer le code de la signature après validation.
-
-La signature doit être visible par les invités. Si TTC masque les signatures aux invités, cette méthode ne fonctionnera pas.
-
-## Limites importantes
-
-- Le Worker est un prototype. Il faut ajouter une authentification Forumly réelle, des limites de requêtes et une politique de confidentialité avant d'ouvrir la fonctionnalité à d'autres membres.
-- Le `deviceId` identifie uniquement une installation du navigateur. Il ne remplace pas un compte utilisateur.
-- La vérification dépend de la présence du code dans le HTML public du message. Certains réglages du forum ou protections anti-robot peuvent empêcher la lecture.
-- Cette liaison ne donne aucun droit de lire des sujets privés. Une méthode autorisée distincte sera nécessaire pour les notifications RP.
+Ce prototype vérifie le contrôle du profil Searys depuis ce navigateur. Il ne constitue pas encore un système de comptes Forumly sécurisé pour plusieurs membres. Il ne lit pas les RP privés et ne crée pas encore de notifications. Une authentification Forumly réelle, des limites de requêtes et une méthode autorisée de lecture des sujets privés restent nécessaires avant une ouverture à d'autres utilisateurs.
