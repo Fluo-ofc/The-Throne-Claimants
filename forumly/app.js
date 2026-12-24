@@ -87,7 +87,8 @@ if(linkApiInput){
   finally{button.disabled=false;}
  });
 }
-\nconst syncCharacterOptions=selected=>{
+
+const syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
  select.innerHTML='<option value="">Choisir un personnage</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  if(selected)select.value=selected;
