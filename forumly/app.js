@@ -96,7 +96,7 @@ const characterName=id=>chars.find(c=>c.id===id)?.name||id||'Personnage supprim�
 const card=c=>{
  const portrait=c.image?'<img class="character-photo" src="'+esc(c.image)+'" alt="">':'<div class="portrait">'+esc((c.name||'?')[0])+'</div>';
  const count=rps.filter(r=>r.character===c.id||r.character===c.name).length;
- return '<div class="character">'+portrait+'<div class="character-details"><b>'+esc(c.name)+'</b><small>'+esc(c.actor||'Acteur non renseigné')+(c.profession?' · '+esc(c.profession):'')+'</small><small class="character-description">'+esc(c.info||'Aucune information complémentaire')+'</small><small>'+count+' sujet(s) associé(s)'+(c.forumUsername?' · Forum : '+esc(c.forumUsername):'')+'</small></div><button type="button" class="edit-character" data-char-edit="'+esc(c.id)+'">Modifier</button></div>';
+ return '<div class="character">'+portrait+'<div class="character-details"><b>'+esc(c.name)+'</b><small>'+esc(c.actor||'Acteur non renseigné')+(c.profession?' · '+esc(c.profession):'')+'</small><small class="character-description">'+esc(c.info||'Aucune information complémentaire')+'</small><small>'+count+' sujet(s) associé(s)'+(c.forumUsername?' · Forum : '+esc(c.forumUsername):'')+'</small></div><div class="character-actions"><button type="button" class="edit-character" data-char-edit="'+esc(c.id)+'">Modifier</button><button type="button" class="edit-character character-delete" data-char-delete="'+esc(c.id)+'">Supprimer</button></div></div>';
 };
 const renderChars=()=>{
  $('#all-characters').innerHTML=chars.map(card).join('')||'<p class="muted">Aucun personnage. Ajoutez votre premier personnage.</p>';
@@ -137,7 +137,18 @@ const openChar=id=>{
  $('#delete-character').hidden=!c;$('#character-dialog-title').textContent=c?'Modifier le personnage':'Nouveau personnage';open('character-dialog');
 };
 $('#add-character').addEventListener('click',()=>openChar());
-document.addEventListener('click',e=>{const b=e.target.closest('[data-char-edit]');if(b)openChar(b.dataset.charEdit)});
+document.addEventListener('click',e=>{
+ const edit=e.target.closest('[data-char-edit]');
+ if(edit){openChar(edit.dataset.charEdit);return;}
+ const remove=e.target.closest('[data-char-delete]');
+ if(remove){
+  const id=remove.dataset.charDelete;
+  const character=chars.find(c=>c.id===id);
+  if(!character||!confirm('Supprimer le personnage « '+character.name+' » ? Les sujets associés seront conservés.'))return;
+  chars=chars.filter(c=>c.id!==id);
+  save(charKey,chars);renderChars();renderRps();
+ }
+});
 $('#cancel-character').addEventListener('click',()=>close('character-dialog'));
 $('#delete-character').addEventListener('click',()=>{
  const id=chForm.elements.id.value;if(id&&confirm('Supprimer ce personnage ? Les sujets associés seront conservés.')){chars=chars.filter(c=>c.id!==id);save(charKey,chars);renderChars();renderRps();close('character-dialog')}
