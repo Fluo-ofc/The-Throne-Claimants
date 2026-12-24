@@ -1,8 +1,13 @@
 (() => {
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const labels={dashboard:'Tableau de bord',characters:'Mes personnages',rps:'Mes sujets',timeline:'Chronologies',codes:'Mes codes',staff:'Gestion du forum',notes:'Notes du staff'};
+const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const forumStoreKey='forumly-forums';
 const legacyForum={id:'forumly-default',name:'The Throne Claimants',description:'',url:'https://the-throne-claimants.forumactif.com/',primary:'#6257a5',secondary:'#252640',font:'DM Sans',logoUrl:'',backgroundUrl:''};
+const legacySettings=read('forumly-forum-settings',{});if(legacySettings.name)legacyForum.name=legacySettings.name;if(legacySettings.url)legacyForum.url=legacySettings.url;
 let forums=read(forumStoreKey,null);
 if(!Array.isArray(forums)||!forums.length){forums=[legacyForum];save(forumStoreKey,forums);}
 let activeForumId=localStorage.getItem('forumly-active-forum')||forums[0].id;
@@ -11,10 +16,6 @@ let activeForum=forums.find(f=>f.id===activeForumId)||forums[0];
 const dataKey=name=>'forumly-data-'+activeForumId+'-'+name;
 const migrateLegacy=(oldKey,newKey)=>{if(activeForumId===legacyForum.id&&!localStorage.getItem(newKey)){const old=localStorage.getItem(oldKey);if(old!==null)localStorage.setItem(newKey,old);}};
 migrateLegacy('forumly-demo-characters',dataKey('characters'));migrateLegacy('forumly-demo-rps',dataKey('rps'));migrateLegacy('forumly-demo-timeline',dataKey('timeline'));migrateLegacy('forumly-demo-codes',dataKey('codes'));migrateLegacy('forumly-demo-notes',dataKey('notes'));
-const labels={dashboard:'Tableau de bord',characters:'Mes personnages',rps:'Mes sujets',timeline:'Chronologies',codes:'Mes codes',staff:'Gestion du forum',notes:'Notes du staff'};
-const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const showView=n=>{if(!labels[n]||!$('#view-'+n))return;$$('.page').forEach(p=>p.hidden=true);$('#view-'+n).hidden=false;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===n));$('#crumb-current').textContent=labels[n];history.replaceState(null,'','#'+n)};
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 $$('[data-go]').forEach(b=>{b.addEventListener('click',()=>showView(b.dataset.go));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showView(b.dataset.go)}})});
