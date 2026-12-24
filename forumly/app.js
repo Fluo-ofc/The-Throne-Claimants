@@ -90,7 +90,7 @@ if(linkApiInput){
 
 const syncCharacterOptions=selected=>{
  const select=rpForm.elements.character;
- select.innerHTML='<option value="">Choisir un personnage</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ select.innerHTML='<option value="">À associer plus tard</option>'+chars.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  if(selected)select.value=selected;
 };
 const characterName=id=>chars.find(c=>c.id===id)?.name||id||'Personnage supprimé';
@@ -112,13 +112,13 @@ const renderRps=()=>{
  $('#stat-done').textContent=rps.filter(r=>r.status==='Terminé').length;
  $('#stat-late').textContent=rps.filter(r=>r.status==='En attente').length;
 };
-const resetRp=()=>{rpForm.reset();delete rpForm.dataset.edit;rpForm.querySelector('h2').textContent='Créer un sujet';syncCharacterOptions();};
+const resetRp=()=>{rpForm.reset();delete rpForm.dataset.edit;rpForm.querySelector('h2').textContent='Créer un sujet';$('#delete-rp').hidden=true;syncCharacterOptions();};
 const addRp=()=>{resetRp();open('rp-dialog')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-add-rp]'))addRp()});
 rpForm.addEventListener('submit',e=>{
  e.preventDefault();const f=new FormData(rpForm);
- const item={title:String(f.get('title')||'').trim(),character:String(f.get('character')||''),partner:String(f.get('partner')||'').trim(),place:String(f.get('place')||'').trim(),date:String(f.get('date')||'').trim(),url:String(f.get('url')||'').trim(),turn:String(f.get('turn')||'Moi'),status:String(f.get('status')||'En cours')};
- if(!item.title||!item.character){rpForm.reportValidity();return}
+ const item={title:String(f.get('title')||'').trim(),character:String(f.get('character')||''),partner:String(f.get('partner')||'').trim(),type:String(f.get('type')||'Classique'),place:String(f.get('place')||'').trim(),date:String(f.get('date')||'').trim(),url:String(f.get('url')||'').trim(),turn:String(f.get('turn')||'Moi'),status:String(f.get('status')||'En cours')};
+ if(!item.title){rpForm.elements.title.reportValidity();return}
  const idx=rpForm.dataset.edit;
  if(idx!==undefined)rps[Number(idx)]=item;else rps.unshift(item);
  save(rpKey,rps);renderRps();renderChars();close('rp-dialog');resetRp();showView('rps');
@@ -127,11 +127,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-rp-edit]');if(!b)return;
  const r=rps[Number(b.dataset.rpEdit)];if(!r)return;
  syncCharacterOptions(r.character);
- ['title','character','partner','place','date','url','turn','status'].forEach(k=>rpForm.elements[k].value=r[k]||'');
- rpForm.dataset.edit=b.dataset.rpEdit;rpForm.querySelector('h2').textContent='Modifier un sujet';
+ ['title','character','type','partner','place','date','url','turn','status'].forEach(k=>rpForm.elements[k].value=r[k]||'');
+ rpForm.dataset.edit=b.dataset.rpEdit;rpForm.querySelector('h2').textContent='Modifier un sujet';$('#delete-rp').hidden=false;
  open('rp-dialog');
 });
 
+$('#delete-rp').addEventListener('click',()=>{const idx=rpForm.dataset.edit;if(idx===undefined)return;const item=rps[Number(idx)];if(!item||!confirm('Supprimer ce sujet ?'))return;rps.splice(Number(idx),1);save(rpKey,rps);renderRps();renderChars();close('rp-dialog');resetRp();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rp-delete]');if(!b)return;const idx=Number(b.dataset.rpDelete);if(!rps[idx]||!confirm('Supprimer ce sujet ?'))return;rps.splice(idx,1);save(rpKey,rps);renderRps();renderChars();});
 const openChar=id=>{
  chForm.reset();const c=chars.find(x=>x.id===id);chForm.elements.id.value=c?.id||'';
  ['name','actor','profession','image','info','profileUrl','forumUsername'].forEach(k=>chForm.elements[k].value=c?.[k]||'');
