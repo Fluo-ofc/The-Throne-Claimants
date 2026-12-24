@@ -95,7 +95,7 @@ export default {
         if (!response.ok) return json({ error: "Le message public est inaccessible." }, 400);
         proof = await response.text();
       } catch { return json({ error: "Impossible de consulter ce message. Vérifiez le lien public." }, 400); }
-      const profileId = new URL(row.profile_url).pathname.match(/^\\/u(\\d+)/)?.[1];
+      const profileId = new URL(row.profile_url).pathname.match(/^\/u(\d+)/)?.[1];
       if (!profileId || !proof.includes("/u" + profileId)) {
         return json({ error: "Le message ne semble pas provenir du profil Searys associé." }, 400);
       }
