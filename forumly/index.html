@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a3b">
+  <title>Forumly | Suivi de forum</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Forumly accueil"><span class="brand-mark">F</span><span>forumly<small>ESPACE DE GESTION</small></span></a>
+      <div class="workspace"><span class="crest">♜</span><span><b>The Throne Claimants</b><small>Mon espace forum</small></span><span class="dots">•••</span></div>
+      <p class="nav-label">MENU PRINCIPAL</p>
+      <nav>
+        <button class="nav-link active" data-view="dashboard"><span>⌂</span> Tableau de bord</button>
+        <button class="nav-link" data-view="characters"><span>♙</span> Mes personnages <em>3</em></button>
+        <button class="nav-link" data-view="rps"><span>▤</span> Mes RP</button>
+        <button class="nav-link" data-view="timeline"><span>◷</span> Chronologies</button>
+        <button class="nav-link" data-view="codes"><span>⌘</span> Mes codes</button>
+      </nav>
+      <p class="nav-label staff-label">ESPACE STAFF</p>
+      <nav>
+        <button class="nav-link" data-view="staff"><span>♛</span> Gestion du forum</button>
+        <button class="nav-link" data-view="notes"><span>▧</span> Notes du staff</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="avatar">F</div><span><b>Mon compte</b><small>Administratrice</small></span><button class="dots" aria-label="Options">•••</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">The Throne Claimants <span>/</span> <b id="crumb-current">Tableau de bord</b></div><div class="top-actions"><button class="icon-btn" aria-label="Notifications">♧<i></i></button><div class="avatar small">F</div></div></header>
+      <section class="page" id="view-dashboard">
+        <div class="welcome"><div><p class="eyebrow">MERCREDI 24 DÉCEMBRE 2026</p><h1>Bonjour, Fluo <span>✦</span></h1><p class="muted">Voici le suivi de votre activité sur le forum.</p></div><button class="primary" data-add-rp>＋ Ajouter un RP</button></div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-icon lilac">♙</div><div><span>Personnages</span><strong id="stat-characters">3</strong><small>Dans votre espace</small></div></article>
+          <article class="stat-card"><div class="stat-icon peach">▤</div><div><span>RP en cours</span><strong id="stat-active">4</strong><small>À faire avancer</small></div></article>
+          <article class="stat-card"><div class="stat-icon mint">✓</div><div><span>RP terminés</span><strong id="stat-done">12</strong><small>Cette année</small></div></article>
+          <article class="stat-card"><div class="stat-icon blue">◷</div><div><span>À relancer</span><strong id="stat-late">2</strong><small>En attente de réponse</small></div></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel activity-panel"><div class="panel-head"><div><h2>Mes RP</h2><p class="muted">Retrouvez vos sujets récents.</p></div><button class="text-btn" data-go="rps">Tout afficher ↗</button></div>
+            <div class="rp-list" id="recent-rps">
+              <article class="rp-row"><div class="rp-symbol rose">✦</div><div class="rp-info"><b>Une promesse au bord de l'eau</b><small>Alyse Mallister · Vivesaigues</small></div><span class="status ongoing">En cours</span></article>
+              <article class="rp-row"><div class="rp-symbol blue">✧</div><div class="rp-info"><b>Les ombres de la cour</b><small>Searys Belaerys · Port-Réal</small></div><span class="status waiting">En attente</span></article>
+              <article class="rp-row"><div class="rp-symbol gold">✦</div><div class="rp-info"><b>Sur les routes du Conflans</b><small>Dorian · Conflans</small></div><span class="status ongoing">En cours</span></article>
+              <article class="rp-row"><div class="rp-symbol green">✧</div><div class="rp-info"><b>Un nouveau départ</b><small>Alyse Mallister · Salvemer</small></div><span class="status completed">Terminé</span></article>
+            </div>
+          </section>
+          <section class="panel characters-panel"><div class="panel-head"><div><h2>Mes personnages</h2><p class="muted">Vos personnages suivis.</p></div><button class="text-btn" data-go="characters">Voir tout ↗</button></div>
+            <div class="character-list"><div class="character"><div class="portrait p1">S</div><div><b>Searys Belaerys</b><small>Maison Belaerys · Violets</small></div><span class="online-dot"></span></div><div class="character"><div class="portrait p2">A</div><div><b>Alyse Mallister</b><small>Maison Mallister · Rouges</small></div><span class="online-dot"></span></div><div class="character"><div class="portrait p3">D</div><div><b>Dorian</b><small>Maison Tully · Conflans</small></div><span class="online-dot"></span></div></div>
+            <button class="secondary full" data-go="characters">Gérer mes personnages</button>
+          </section>
+        </div>
+        <section class="panel quick-panel"><div class="panel-head"><div><h2>Accès rapide</h2><p class="muted">Les outils utiles au quotidien.</p></div></div><div class="quick-links"><button data-go="timeline"><span>◷</span><b>Chronologies</b><small>Suivre les événements</small></button><button data-go="codes"><span>⌘</span><b>Bibliothèque de codes</b><small>Retrouver vos créations</small></button><button data-go="notes"><span>▧</span><b>Notes partagées</b><small>Consulter les mémos staff</small></button></div></section>
+        <p class="footnote">Forumly · Votre espace de suivi RP</p>
+      </section>
+      <section class="page other-view" id="view-characters" hidden><div class="page-title"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Mes personnages</h1><p class="muted">Centralisez les informations de vos personnages.</p></div><button class="primary" id="add-character">＋ Nouveau personnage</button></div><div class="panel"><div class="character-list expanded" id="all-characters"><div class="character"><div class="portrait p1">S</div><div><b>Searys Belaerys</b><small>Maison Belaerys · Violets</small></div><span class="tag">Actif</span></div><div class="character"><div class="portrait p2">A</div><div><b>Alyse Mallister</b><small>Maison Mallister · Rouges</small></div><span class="tag">Actif</span></div><div class="character"><div class="portrait p3">D</div><div><b>Dorian</b><small>Maison Tully · Conflans</small></div><span class="tag">Actif</span></div></div></div></section>
+      <section class="page other-view" id="view-rps" hidden><div class="page-title"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Mes RP</h1><p class="muted">Suivez vos sujets, leur statut et vos réponses à préparer.</p></div><button class="primary" data-add-rp>＋ Ajouter un RP</button></div><div class="panel"><div class="panel-head"><h2>Liste des sujets</h2><span class="muted">Données de démonstration</span></div><div id="all-rps" class="rp-list"></div></div></section>
+      <section class="page other-view" id="view-timeline" hidden><div class="page-title"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Chronologies</h1><p class="muted">Gardez une trace des événements de chaque personnage.</p></div></div><div class="empty-state"><span>◷</span><h2>Vos chronologies commenceront ici</h2><p>Ajoutez les dates importantes, les événements et les liens vers vos RP.</p></div></section>
+      <section class="page other-view" id="view-codes" hidden><div class="page-title"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Mes codes</h1><p class="muted">Retrouvez vos fiches HTML, signatures et créations CSS.</p></div><button class="primary" id="add-code">＋ Ajouter un code</button></div><div class="empty-state"><span>⌘</span><h2>Votre bibliothèque est prête</h2><p>Vous pourrez classer ici vos codes par personnage ou par usage.</p></div></section>
+      <section class="page other-view" id="view-staff" hidden><div class="page-title"><div><p class="eyebrow">ESPACE STAFF</p><h1>Gestion du forum</h1><p class="muted">Un aperçu des outils de gestion à venir.</p></div></div><div class="staff-grid"><article class="panel"><span>♙</span><h2>Membres</h2><p>Suivi des membres et de leur activité.</p></article><article class="panel"><span>♜</span><h2>Personnages</h2><p>Demandes, validations et recensements.</p></article><article class="panel"><span>▤</span><h2>Suivi des RP</h2><p>Vue globale de l'activité RP du forum.</p></article></div></section>
+      <section class="page other-view" id="view-notes" hidden><div class="page-title"><div><p class="eyebrow">ESPACE STAFF</p><h1>Notes du staff</h1><p class="muted">Gardez les décisions et informations importantes au même endroit.</p></div><button class="primary" id="add-note">＋ Nouvelle note</button></div><div class="empty-state"><span>▧</span><h2>Aucune note pour le moment</h2><p>Les notes partagées seront accessibles aux membres du staff autorisés.</p></div></section>
+    </main>
+  </div>
+  <dialog id="rp-dialog"><form method="dialog" id="rp-form"><div class="dialog-head"><div><p class="eyebrow">ESPACE PERSONNEL</p><h2>Ajouter un RP</h2></div><button class="close" value="cancel" aria-label="Fermer">×</button></div><label>Titre du RP<input name="title" required placeholder="Titre du sujet"></label><label>Personnage<input name="character" required placeholder="Nom du personnage"></label><label>Lieu<input name="place" placeholder="Lieu du RP"></label><label>Statut<select name="status"><option>En cours</option><option>En attente</option><option>Terminé</option></select></label><div class="dialog-actions"><button class="secondary" value="cancel">Annuler</button><button class="primary" value="default">Enregistrer</button></div></form></dialog>
+</body>
+</html>
