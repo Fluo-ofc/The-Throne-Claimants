@@ -36,7 +36,7 @@ const renderChars=()=>{
 };
 const renderRps=()=>{
  const row=(r,i)=>'<article class="rp-row"><div class="rp-info"><b>'+ (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>':esc(r.title))+'</b><small>'+esc(characterName(r.character))+' · '+esc(r.place||'Lieu non précisé')+(r.date?' · '+esc(r.date):'')+'</small><small>'+esc(r.partner||'Partenaire non précisé')+'</small></div><span class="status '+(r.status==='Terminé'?'completed':r.status==='En attente'?'waiting':'ongoing')+'">'+esc(r.status)+'</span><button type="button" class="edit-character" data-rp-edit="'+i+'">Modifier</button></article>';
- $('#all-rps').innerHTML=rps.map(row).join('')||'<div class="empty-state"><span>▤</span><h2>Vous n'avez pas encore de sujet</h2><p>Créez votre premier sujet pour commencer à suivre votre activité RP.</p><button type="button" class="primary" data-add-rp>＋ Créer mon premier sujet</button></div>';
+ $('#all-rps').innerHTML=rps.map(row).join('')||'<div class="empty-state"><span>▤</span><h2>Vous n’avez pas encore de sujet</h2><p>Créez votre premier sujet pour commencer à suivre votre activité RP.</p><button type="button" class="primary" data-add-rp>＋ Créer mon premier sujet</button></div>';
  $('#recent-rps').innerHTML=rps.slice(0,4).map((r)=>row(r,rps.indexOf(r))).join('')||'<p class="muted">Aucun sujet enregistré pour le moment.</p>';
  $('#stat-active').textContent=rps.filter(r=>r.status==='En cours').length;
  $('#stat-done').textContent=rps.filter(r=>r.status==='Terminé').length;
